@@ -5,24 +5,25 @@
 
 | | |
 |---|---|
-| **Version** | 1.3 — compiled 2026-10-24 (EDT) |
+| **Version** | 1.4 — compiled 2026-12-25 (EST) |
 | **Status vocabulary** | shared with OPERATIONS-HANDBOOK |
-| **Source of record** | PR #83 / #85 / #86 / #87 diffs + live verification on 2026-10-24: `capture-lead` v3, `public.recent_trinity_leads()` RPC, `Trinity-Lead-Alert` Power Automate flow, and `TrinityLeadAlert.xlsx` on OneDrive Business root |
+| **Source of record** | PR #83 / #85 / #86 / #87 diffs + live verification on 2026-12-25: direct anon insert active in quiz (`postLeadToSupabase`), `sendBeacon` path removed (blocked by CORS without `Access-Control-Allow-Credentials`), AI Studio links removed (discontinued after 2027-01-18), `read_trinity_leads_for_alert` RLS policy dropped |
 | **Repo** | Kypria-LLC/kypria-technologies |
-| **Supersedes** | v1.2 (2026-10-24) |
+| **Supersedes** | v1.3 (2026-10-24) |
 
 ---
 
-## 1. The quiz's public API — VERIFIED 2026-10-24, live end-to-end
+## 1. The quiz's public API — VERIFIED 2026-12-25
 
 | Field | Value |
 |---|---|
-| **Endpoint** | `https://baizupiweobjkarchsyc.supabase.co/functions/v1/capture-lead` |
+| **Active quiz write path** | Direct `POST https://baizupiweobjkarchsyc.supabase.co/rest/v1/leads` (`anon` key, RLS policy `anon_insert_quiz_leads` requiring `source = 'quiz'`). Saves `quiz_score` alongside UTMs. |
+| **Edge function endpoint** | `https://baizupiweobjkarchsyc.supabase.co/functions/v1/capture-lead` (still deployed, no longer called by the quiz) |
 | **Method** | `POST` (`OPTIONS` returns 204 preflight; any other non-POST returns 405) |
-| **Transport** | `navigator.sendBeacon` with Blob type `application/json` (survives page transition) |
+| **Why `sendBeacon` was removed** | Browser `sendBeacon` sends a credentialed request (`credentials: 'include'`). `capture-lead` returns `Access-Control-Allow-Origin: https://kypriatechnologies.org` without `Access-Control-Allow-Credentials: true`, so the browser blocked every beacon call from the live site (verified 2026-12-25). Re-enable only after adding `fetch(..., { credentials: 'omit', keepalive: true })` or credentials CORS header and verifying in browser logs. |
 | **CORS** | `Access-Control-Allow-Origin` only for `https://kypriatechnologies.org`; other origins get `"null"` |
 | **Body format** | JSON only; malformed JSON → `400 {"error":"invalid json"}` |
-| **JWT** | `verify_jwt = false` (anonymous beacon by design; `sendBeacon` cannot set an `Authorization` header). Defense is the CORS allowlist + RLS INSERT-only, not JWT. |
+| **JWT** | `verify_jwt = false` (anonymous by design). Defense is the CORS allowlist + RLS INSERT-only, not JWT. |
 
 ### Request payload schema
 
@@ -105,7 +106,7 @@ utm_source=<platform>organic&utm_medium=post&utm_campaign=<archetype><batch>
 - Quiz URL: `https://kypriatechnologies.org/demos/mythic-persona-quiz/`
 - Buy links surface ONLY on the quiz result page. Posts never link Stripe, m.me, or Patreon.
 - All five `utm_*` fields flow end-to-end into the leads row. `utm_content` and `utm_term` are pass-through — use them for A/B caption ID and batch date respectively.
-- GA4 event `quiz_capture` fires with the archetype; Meta `Lead` event fires with `content_name = archetype`. Both are try/catch-wrapped and must never block capture (VERIFIED in PR #83).
+- GA4 event `quiz_capture` fires with the archetype and Meta `Lead` fires with `persona` once per successful insert (`postLeadToSupabase`). Both are try/catch-wrapped and must never block capture.
 - Launch campaign convention: `utm_campaign=trinityb01` is the first tracked organic batch.
 
 ---
@@ -117,7 +118,7 @@ Stripe product map verified 2026-05-18 via Stripe API (PRs #81, #82). Re-probe b
 | Archetype key | Temple | Stripe | Buy link (canonical) | Status |
 |---|---|---|---|---|
 | `zeus` | Zeus — $49/mo or $490/yr | `prod_TVGm7qxwJwd2eU`, `price_1SYGFAADK1uzxo0bLHS82RMu`, `plink_1SlffkADK1uzxo0bBxG4J6Ml` | `https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E` | VERIFIED 2026-05-18; #81 |
-| `aphrodite` | Aphrodite — $79/mo or $790/yr | price IDs: [OPEN] re-probe Stripe | quiz result: `buy.stripe.com/5kQfZg3Lhak73RTgjb1gs0O`; homepage: `buy.stripe.com/eVqeVc0z5csfdst8QJ1gs0s` | canon URLs; IDs re-verify |
+| `aphrodite` | Aphrodite — $79/mo or $790/yr | price IDs: [OPEN] re-probe Stripe | quiz result: `buy.stripe.com/5kQfZg3Lhak73RTgjb1gs0O` (homepage buy links removed in cleanup PR; `buy.stripe.com/eVqeVc0z5csfdst8QJ1gs0s` still in `docs/shrine-launch/index.html`) | canon URLs; IDs re-verify |
 | `lifesphere` | Lifesphere — $149/mo or $1490/yr | price IDs: [OPEN] re-probe Stripe | `buy.stripe.com/3cI28q81xeAnbklff71gs0t` | canon URLs; IDs re-verify |
 
 Deactivated 2026-05-18 (PR #82), never reactivate: `plink_1SYGWEADK1uzxo0bL3dxioCk`, `plink_1TLN30ADK1uzxo0bX5YhqUiD`, `plink_1TMO03ADK1uzxo0bDPYqiCBo`. Backup metadata: `docs/runbooks/stripe-deprecated-plinks.json`.
@@ -140,7 +141,7 @@ The result page renders exactly **2 primary CTAs**: (1) a single persona-matched
 | # | Checkpoint | Resolution | Anchor |
 |---|---|---|---|
 | 1 | Pixel ID correction | Registry said `750068155374586` / `1236706014984822`; a session note cited `759068155374586`; the code actually ships `1024027273624000` | [VERIFIED] repo code search at `153cf039`: `fbq init 1024027273624000` across all HTML pages (28 hits). [OPEN] confirm Events Manager dataset ownership |
-| 2 | Email-gate default | Was localStorage-only with a Skip button (lead evaporated on device change) | [VERIFIED] PR #83: commit `2bdf507e` + merge `153cf039`, 2026-10-23 06:42 UTC. localStorage retained as fallback; beacon is primary |
+| 2 | Email-gate default | Was localStorage-only with a Skip button (lead evaporated on device change) | [VERIFIED] PR #83 (2026-10-23) wired persistence; 2026-12-25 cleanup removed the CORS-blocked `sendBeacon` path so the direct anon insert (`postLeadToSupabase`) is primary and `localStorage` remains fallback |
 | 3 | Google-Form bypass | Google Form waitlist was live alongside the gate | [RESOLVED 2026-10-24] legacy Google Form retired; quiz email gate is the sole capture path (corroborated in code: "the legacy Google Form is retired"). The standalone form (ID on file with operator) may still accept stale submissions — treat any that arrive as `source=waitlist` and reconcile via an authorized path, not capture-lead. |
 
 ---
@@ -171,7 +172,7 @@ The result page renders exactly **2 primary CTAs**: (1) a single persona-matched
 
 - **RPC:** `public.recent_trinity_leads()` (`SECURITY DEFINER`, `STABLE`, `search_path = 'public'`), callable via publishable (`anon`) key.
 - **Returned columns (PII-free):** `id`, `persona_result`, `utm_source`, `utm_content`, `created_at` (`WHERE utm_campaign = 'trinityb01' ORDER BY created_at DESC LIMIT 50`) — **no `email` field** is returned by the RPC, preventing PII exposure in downstream alert notifications.
-- **RLS policy:** `read_trinity_leads_for_alert` (`FOR SELECT TO anon USING (utm_campaign = 'trinityb01'::text)`) scopes publishable reads strictly to the `trinityb01` launch campaign.
+- **RLS policy:** `read_trinity_leads_for_alert` was DROPPED on 2026-12-25 (`drop_anon_trinity_leads_read_policy`) so `anon` cannot read `public.leads` directly; the `SECURITY DEFINER` RPC `public.recent_trinity_leads()` continues to serve PII-free alert rows.
 
 ### 6c. `Trinity-Lead-Alert` flow (Power Automate) & OneDrive ledger
 
@@ -191,6 +192,7 @@ The result page renders exactly **2 primary CTAs**: (1) a single persona-matched
 
 | Version | Date | Change |
 |---|---|---|
+| **v1.4** | 2026-12-25 | Removed the CORS-blocked `sendBeacon` path and unused AI Studio `messenger` fields from the quiz; documented direct anon insert (`postLeadToSupabase`) as primary write path and single `Lead`/`quiz_capture` event firing; removed AI Studio links across 8 HTML files, Stripe test links from `pricing.html`, and buy links from `index.html` and `ai-hub.html`; recorded dropped `read_trinity_leads_for_alert` RLS policy. |
 | **v1.3** | 2026-10-24 | Added §6 Trinity Messenger Surface + Alert Path: Messenger auto-reply/away/keyword canon (`kw_quiz` split from `MIRROR`, FAQ retired, "60 seconds" copy rule), PII-free `public.recent_trinity_leads()` RPC + `read_trinity_leads_for_alert` RLS policy, `Trinity-Lead-Alert` 15m Power Automate flow + OneDrive `TrinityLeadAlert.xlsx` watermark/alert_log ledger (`Δ-020`), and v1.3 non-blocking follow-ups. |
 | **v1.2** | 2026-10-24 | Added §1a archetype→persona mapping and §1b live end-to-end verification; rewrote constraint traps to reflect the armed CHECK constraint; added §1c NULL-footgun migration record; marked checkpoint 3 RESOLVED; corrected the result-page CTA description to the verified 2-CTA structure (superseding "4 competing CTAs"); confirmed the quiz HTML is free of Gumroad/waitlist strings; added the `trinityb01` launch-campaign convention. |
 | **v1.1** | 2026-10-23 | corrected pixel hit-count wording; tightened hygiene probe wording. |
