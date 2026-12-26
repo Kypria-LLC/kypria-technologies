@@ -118,7 +118,7 @@ Stripe product map verified 2026-05-18 via Stripe API (PRs #81, #82). Re-probe b
 | Archetype key | Temple | Stripe | Buy link (canonical) | Status |
 |---|---|---|---|---|
 | `zeus` | Zeus — $49/mo or $490/yr | `prod_TVGm7qxwJwd2eU`, `price_1SYGFAADK1uzxo0bLHS82RMu`, `plink_1SlffkADK1uzxo0bBxG4J6Ml` | `https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E` | VERIFIED 2026-05-18; #81 |
-| `aphrodite` | Aphrodite — $79/mo or $790/yr | price IDs: [OPEN] re-probe Stripe | quiz result: `buy.stripe.com/5kQfZg3Lhak73RTgjb1gs0O` (homepage buy links removed in cleanup PR; `buy.stripe.com/eVqeVc0z5csfdst8QJ1gs0s` still in `docs/shrine-launch/index.html`) | canon URLs; IDs re-verify |
+| `aphrodite` | Aphrodite — $79/mo or $790/yr | price IDs: [OPEN] re-probe Stripe | quiz result: `buy.stripe.com/5kQfZg3Lhak73RTgjb1gs0O` (homepage buy links removed in PR #93; `buy.stripe.com/eVqeVc0z5csfdst8QJ1gs0s` still in `docs/shrine-launch/index.html`) | canon URLs; IDs re-verify |
 | `lifesphere` | Lifesphere — $149/mo or $1490/yr | price IDs: [OPEN] re-probe Stripe | `buy.stripe.com/3cI28q81xeAnbklff71gs0t` | canon URLs; IDs re-verify |
 
 Deactivated 2026-05-18 (PR #82), never reactivate: `plink_1SYGWEADK1uzxo0bL3dxioCk`, `plink_1TLN30ADK1uzxo0bX5YhqUiD`, `plink_1TMO03ADK1uzxo0bDPYqiCBo`. Backup metadata: `docs/runbooks/stripe-deprecated-plinks.json`.
