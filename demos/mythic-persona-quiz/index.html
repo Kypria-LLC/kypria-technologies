@@ -1284,12 +1284,12 @@ const PERSONA_DISPLAY = {
 };
 
 const ARCHETYPE_TO_PERSONA = {
-  architect: { persona: 'zeus', emoji: '⚡', color: '#d4af37', messenger: 'https://aistudio.facebook.com/ai/2100327107136263/?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', stripe: 'https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Zeus Temple', price: '$49/mo' },
-  visionary:  { persona: 'zeus', emoji: '⚡', color: '#d4af37', messenger: 'https://aistudio.facebook.com/ai/2100327107136263/?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', stripe: 'https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Zeus Temple', price: '$49/mo' },
-  executor:   { persona: 'zeus', emoji: '⚡', color: '#d4af37', messenger: 'https://aistudio.facebook.com/ai/2100327107136263/?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', stripe: 'https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Zeus Temple', price: '$49/mo' },
-  analyst:    { persona: 'lifesphere', emoji: '🌍', color: '#2bbbad', messenger: 'https://aistudio.instagram.com/ai/1146433393752885?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', stripe: 'https://buy.stripe.com/3cI28q81xeAnbklff71gs0t?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Lifesphere Temple', price: '$149/mo' },
-  synthesizer:{ persona: 'aphrodite', emoji: '🌹', color: '#e8a0bf', messenger: 'https://aistudio.facebook.com/ai/28476550585324573/?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', stripe: 'https://buy.stripe.com/5kQfZg3Lhak73RTgjb1gs0O?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Aphrodite Temple', price: '$79/mo' },
-  curator:    { persona: 'lifesphere', emoji: '🌍', color: '#2bbbad', messenger: 'https://aistudio.instagram.com/ai/1146433393752885?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', stripe: 'https://buy.stripe.com/3cI28q81xeAnbklff71gs0t?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Lifesphere Temple', price: '$149/mo' }
+  architect: { persona: 'zeus', emoji: '⚡', color: '#d4af37', stripe: 'https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Zeus Temple', price: '$49/mo' },
+  visionary:  { persona: 'zeus', emoji: '⚡', color: '#d4af37', stripe: 'https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Zeus Temple', price: '$49/mo' },
+  executor:   { persona: 'zeus', emoji: '⚡', color: '#d4af37', stripe: 'https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Zeus Temple', price: '$49/mo' },
+  analyst:    { persona: 'lifesphere', emoji: '🌍', color: '#2bbbad', stripe: 'https://buy.stripe.com/3cI28q81xeAnbklff71gs0t?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Lifesphere Temple', price: '$149/mo' },
+  synthesizer:{ persona: 'aphrodite', emoji: '🌹', color: '#e8a0bf', stripe: 'https://buy.stripe.com/5kQfZg3Lhak73RTgjb1gs0O?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Aphrodite Temple', price: '$79/mo' },
+  curator:    { persona: 'lifesphere', emoji: '🌍', color: '#2bbbad', stripe: 'https://buy.stripe.com/3cI28q81xeAnbklff71gs0t?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Lifesphere Temple', price: '$149/mo' }
 };
 
 /* ============================================
@@ -1584,33 +1584,12 @@ function submitEmailGate(event) {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: ok ? 'lead_captured' : 'lead_capture_failed', persona: personaMapping.persona });
       if (window.fbq) { fbq('track', ok ? 'Lead' : 'LeadFailed', { persona: personaMapping.persona }); }
-      if (window.gtag) { gtag('event', ok ? 'lead_captured' : 'lead_capture_failed', { persona: personaMapping.persona }); }
+      if (window.gtag) {
+        gtag('event', ok ? 'lead_captured' : 'lead_capture_failed', { persona: personaMapping.persona });
+        if (ok) { gtag('event', 'quiz_capture', { archetype: currentArchetypeKey }); }
+      }
     } catch (e) { /* noop */ }
   });
-
-  // KYPRIA-LEAD-CAPTURE: send lead to Supabase edge function (beacon survives page transition)
-  (function captureLead() {
-    const qs = new URLSearchParams(window.location.search);
-    const payload = {
-      email: capturedEmail,
-      archetype: currentArchetypeKey,
-      utm_source: qs.get('utm_source'),
-      utm_medium: qs.get('utm_medium'),
-      utm_campaign: qs.get('utm_campaign'),
-      utm_content: qs.get('utm_content'),
-      utm_term: qs.get('utm_term'),
-      referrer: document.referrer || null,
-      landing_path: window.location.pathname
-    };
-    try {
-      if (typeof gtag === 'function') gtag('event', 'quiz_capture', { archetype: currentArchetypeKey });
-      if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: currentArchetypeKey });
-    } catch (e) { /* analytics must never block capture */ }
-    try {
-      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-      navigator.sendBeacon('https://baizupiweobjkarchsyc.supabase.co/functions/v1/capture-lead', blob);
-    } catch (e) { /* noop */ }
-  })();
 
   // Store in localStorage
   try {
@@ -1735,18 +1714,6 @@ function showResults() {
 function buildDynamicCTAs(personaMapping) {
   const persona = personaMapping.persona;
   const ctaSection = document.getElementById('ctaSection');
-
-  // Messenger CTA label and class
-  const messengerLabels = {
-    zeus:       `⚡ Talk to Zeus About Your Archetype`,
-    aphrodite:  `🌹 Talk to Aphrodite About Your Beauty`,
-    lifesphere: `🌍 Talk to Lifesphere About Your Path`
-  };
-  const messengerClasses = {
-    zeus:       'cta-btn cta-zeus',
-    aphrodite:  'cta-btn cta-aphrodite',
-    lifesphere: 'cta-btn cta-lifesphere'
-  };
 
   // Temple/Stripe CTA
   const templeClasses = {
