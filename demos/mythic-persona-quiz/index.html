@@ -1711,6 +1711,16 @@ function showResults() {
   window.currentArchetype = arch;
 }
 
+// Carry the visitor's campaign into Stripe so a sale can be traced to its post.
+// Stripe allows letters, digits, dashes and underscores, up to 200 characters.
+function checkoutUrl(base) {
+  const query = new URLSearchParams(window.location.search);
+  const reference = ['utm_source', 'utm_medium', 'utm_campaign']
+    .map(name => (query.get(name) || 'none').replace(/[^A-Za-z0-9-]/g, '').slice(0, 60) || 'none')
+    .join('_');
+  return base + '&client_reference_id=' + reference;
+}
+
 function buildDynamicCTAs(personaMapping) {
   const persona = personaMapping.persona;
   const ctaSection = document.getElementById('ctaSection');
@@ -1725,7 +1735,7 @@ function buildDynamicCTAs(personaMapping) {
   // ACTION 1 v2 (May 15 2026): Founding $19/mo tier retired (product/price/payment-link deactivated in Stripe livemode). Result page is the single persona-matched Temple Buy hero + share. No competing CTAs.
   // PR B (Oct 2026): result_fallback waitlist link removed — the quiz email gate already captures email+UTMs; the legacy Google Form is retired (see FUNNEL-CONTRACT checkpoint #3). Historical form responses: PENDING operator export; import as source=waitlist via authorized path (not capture-lead).
   ctaSection.innerHTML = `
-    <a href="${personaMapping.stripe}" target="_blank" rel="noopener noreferrer" class="${templeClasses[persona]}" onclick="trackCheckoutIntent('${persona}','primary')">Enter the ${personaMapping.tier} — ${personaMapping.price}</a>
+    <a href="${checkoutUrl(personaMapping.stripe)}" target="_blank" rel="noopener noreferrer" class="${templeClasses[persona]}" onclick="trackCheckoutIntent('${persona}','primary')">Enter the ${personaMapping.tier} — ${personaMapping.price}</a>
     <button class="cta-btn cta-share" id="shareBtn" onclick="shareArchetype()" style="margin-top:18px">Share Your Archetype</button>
   `;
 }
