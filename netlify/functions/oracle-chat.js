@@ -158,6 +158,7 @@ function getProviderConfig(env) {
       : (env.OPENAI_API_KEY || '').trim());
   const model = (env.ORACLE_MODEL || '').trim();
   const apiBase = (env.ORACLE_API_BASE || '').trim();
+  const anthropicWorkspaceId = (env.ORACLE_ANTHROPIC_WORKSPACE_ID || '').trim();
   const parsedMaxTokens = Number.parseInt(env.ORACLE_MAX_TOKENS || '', 10);
   const maxTokens = Number.isFinite(parsedMaxTokens)
     ? Math.min(MAX_MAX_TOKENS, Math.max(MIN_MAX_TOKENS, parsedMaxTokens))
@@ -176,12 +177,54 @@ function getProviderConfig(env) {
     apiKey,
     model,
     apiBase,
+    anthropicWorkspaceId,
     maxTokens,
     effort,
     reasoningEffort,
     configured: missing.length === 0,
     missing
   };
+}
+
+function sanitizeLogText(value) {
+  if (typeof value !== 'string') return null;
+  const cleaned = value
+    .replace(/sk-[A-Za-z0-9_-]+/g, 'sk-REDACTED')
+    .replace(/Bearer\s+\S+/gi, 'Bearer REDACTED')
+    .replace(/[\r\n\t]+/g, ' ')
+    .trim();
+  return cleaned ? cleaned.slice(0, 200) : null;
+}
+
+async function readUpstreamErrorDetail(resp) {
+  const requestId =
+    resp && resp.headers && typeof resp.headers.get === 'function'
+      ? sanitizeLogText(resp.headers.get('request-id') || resp.headers.get('x-request-id') || '')
+      : null;
+  let upstreamType = null;
+  let upstreamMessage = null;
+  if (resp && typeof resp.text === 'function') {
+    try {
+      const raw = await resp.text();
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          const errObj = parsed && typeof parsed.error === 'object' ? parsed.error : null;
+          if (errObj) {
+            upstreamType = sanitizeLogText(errObj.type || errObj.code || '');
+            upstreamMessage = sanitizeLogText(errObj.message || '');
+          } else {
+            upstreamMessage = sanitizeLogText(raw);
+          }
+        } catch {
+          upstreamMessage = sanitizeLogText(raw);
+        }
+      }
+    } catch {
+      // Ignore body read failures; status and request_id are still logged.
+    }
+  }
+  return { upstreamType, upstreamMessage, requestId };
 }
 
 // A redirected turn ends the provider context. Older clients may still send it
@@ -213,17 +256,29 @@ async function callUpstreamProvider({ config, systemPrompt, messages, fetchImpl 
       if (useEffort) {
         bodyPayload.output_config = { effort: config.effort };
       }
+      const reqHeaders = {
+        'Content-Type': 'application/json',
+        'x-api-key': config.apiKey,
+        'anthropic-version': useEffort ? ANTHROPIC_EFFORT_VERSION : ANTHROPIC_LEGACY_VERSION
+      };
+      if (config.anthropicWorkspaceId) {
+        reqHeaders['anthropic-workspace-id'] = config.anthropicWorkspaceId;
+      }
       const resp = await fetchImpl(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': config.apiKey,
-          'anthropic-version': useEffort ? ANTHROPIC_EFFORT_VERSION : ANTHROPIC_LEGACY_VERSION
-        },
+        headers: reqHeaders,
         body: JSON.stringify(bodyPayload),
         signal: controller.signal
       });
-      if (!resp.ok) { const e = new Error('upstream_http_error'); e.status = resp.status; throw e; }
+      if (!resp.ok) {
+        const detail = await readUpstreamErrorDetail(resp);
+        const e = new Error('upstream_http_error');
+        e.status = resp.status;
+        e.upstreamType = detail.upstreamType;
+        e.upstreamMessage = detail.upstreamMessage;
+        e.requestId = detail.requestId;
+        throw e;
+      }
       const data = await resp.json();
       const blocks = Array.isArray(data.content) ? data.content : [];
       const text = blocks.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n').trim();
@@ -251,7 +306,15 @@ async function callUpstreamProvider({ config, systemPrompt, messages, fetchImpl 
       body: JSON.stringify(bodyPayload),
       signal: controller.signal
     });
-    if (!resp.ok) { const e = new Error('upstream_http_error'); e.status = resp.status; throw e; }
+    if (!resp.ok) {
+      const detail = await readUpstreamErrorDetail(resp);
+      const e = new Error('upstream_http_error');
+      e.status = resp.status;
+      e.upstreamType = detail.upstreamType;
+      e.upstreamMessage = detail.upstreamMessage;
+      e.requestId = detail.requestId;
+      throw e;
+    }
     const data = await resp.json();
     const choice = Array.isArray(data.choices) ? data.choices[0] : null;
     const text = choice && choice.message && typeof choice.message.content === 'string' ? choice.message.content.trim() : '';
@@ -266,6 +329,7 @@ function createHandler(deps = {}) {
   const env = deps.env || process.env;
   const fetchImpl = deps.fetchImpl || globalThis.fetch;
   const nowFn = deps.nowFn || (() => Date.now());
+  const logError = typeof deps.logError === 'function' ? deps.logError : (line) => console.error(line);
   let injected = null;
   if (deps.spec) {
     const validation = validatePromptSpec(deps.spec);
@@ -405,6 +469,18 @@ function createHandler(deps = {}) {
       };
     } catch (err) {
       const isTimeout = err && err.name === 'AbortError';
+      logError(JSON.stringify({
+        event: 'oracle_upstream_failure',
+        persona: loaded.spec.slug,
+        provider: config.provider,
+        model: config.model,
+        error: isTimeout ? 'upstream_timeout' : (err && err.message) || 'upstream_error',
+        status: err && Number.isFinite(err.status) ? err.status : null,
+        upstream_type: (err && err.upstreamType) || null,
+        upstream_message: (err && err.upstreamMessage) || null,
+        request_id: (err && err.requestId) || null,
+        workspace_header_sent: config.provider === 'anthropic' ? Boolean(config.anthropicWorkspaceId) : false
+      }));
       return {
         statusCode: isTimeout ? 504 : 502,
         headers,
