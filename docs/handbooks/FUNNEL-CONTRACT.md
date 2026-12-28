@@ -188,10 +188,21 @@ The result page renders exactly **2 primary CTAs**: (1) a single persona-matched
 
 ---
 
+## 7. Divine Trinity Web Oracles (Non-Checkout Surface) — ADDED 2026-12-27
+
+- **Endpoint:** `/api/oracle-chat` (Netlify Function `netlify/functions/oracle-chat.js`), multi-persona allowlist `lifesphere` (default; alias `lifespere`), `zeus`, and `aphrodite`. Unknown or traversal slugs return `400 unknown_persona`.
+- **Pages:** `/docs/divine-trinity/lifesphere-chat/`, `/docs/divine-trinity/zeus-chat/`, and `/docs/divine-trinity/aphrodite-chat/`, linked from `/docs/divine-trinity/` alongside each Temple sublink.
+- **Funnel isolation:** Zero `leads` table writes, zero Meta Pixel scripts, zero Stripe buy/checkout links, zero Patreon links, and zero changes to the quiz direct-insert lead path (`postLeadToSupabase`).
+- **Safety contract:** Explicit Kypria Studios AI disclosure banner and reply-level enforcement (including god/deity identity checks), 18+ age gate (`403`), 180-minute break reminder, and crisis interception returning `988` resources (`200`, `provider_called: false`). Standby fails closed (`503 oracle_not_configured`) until `ORACLE_API_KEY` is configured in Netlify.
+- **Provenance:** Canonical specs live under `docs/divine-trinity/personas/{lifesphere,zeus,aphrodite}.json`. See `docs/trinity-revival-runbook.md` for recovery status and owner sign-off items.
+
+---
+
 ## Changelog
 
 | Version | Date | Change |
 |---|---|---|
+| **v1.5** | 2026-12-27 | Added §7 Divine Trinity Web Oracles: multi-persona `/api/oracle-chat` allowlist (`lifesphere`, `zeus`, `aphrodite`), `zeus-chat` and `aphrodite-chat` pages linked from `/docs/divine-trinity/`, god/deity identity disclosure enforcement, zero funnel/leads/Stripe/Pixel coupling. |
 | **v1.4** | 2026-12-25 | Removed the CORS-blocked `sendBeacon` path and unused AI Studio `messenger` fields from the quiz; documented direct anon insert (`postLeadToSupabase`) as primary write path and single `Lead`/`quiz_capture` event firing; removed AI Studio links across 8 HTML files, Stripe test links from `pricing.html`, and buy links from `index.html` and `ai-hub.html`; recorded dropped `read_trinity_leads_for_alert` RLS policy. |
 | **v1.3** | 2026-10-24 | Added §6 Trinity Messenger Surface + Alert Path: Messenger auto-reply/away/keyword canon (`kw_quiz` split from `MIRROR`, FAQ retired, "60 seconds" copy rule), PII-free `public.recent_trinity_leads()` RPC + `read_trinity_leads_for_alert` RLS policy, `Trinity-Lead-Alert` 15m Power Automate flow + OneDrive `TrinityLeadAlert.xlsx` watermark/alert_log ledger (`Δ-020`), and v1.3 non-blocking follow-ups. |
 | **v1.2** | 2026-10-24 | Added §1a archetype→persona mapping and §1b live end-to-end verification; rewrote constraint traps to reflect the armed CHECK constraint; added §1c NULL-footgun migration record; marked checkpoint 3 RESOLVED; corrected the result-page CTA description to the verified 2-CTA structure (superseding "4 competing CTAs"); confirmed the quiz HTML is free of Gumroad/waitlist strings; added the `trinityb01` launch-campaign convention. |

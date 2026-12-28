@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const guard = require('../netlify/shared/oracle-guard');
-const { createHandler, loadPersonaSpec } = require('../netlify/functions/oracle-chat');
+const { createHandler, loadPersonaSpec, ALLOWED_PERSONAS, normalizePersonaSlug } = require('../netlify/functions/oracle-chat');
 const ROOT = path.resolve(__dirname, '..');
 
 test('canonical lifesphere.json passes compliance validator', () => {
@@ -17,6 +17,34 @@ test('canonical lifesphere.json passes compliance validator', () => {
   assert.match(sha256, /^[A-F0-9]{64}$/);
   const result = guard.validatePromptSpec(spec);
   assert.equal(result.valid, true, result.errors.join('; '));
+});
+
+test('all three persona specs pass compliance and contain no prices, Stripe/Patreon URLs, or Lifespere typo in system_prompt', () => {
+  assert.deepEqual(Array.from(ALLOWED_PERSONAS).sort(), ['aphrodite', 'lifesphere', 'zeus']);
+  for (const slug of ['lifesphere', 'zeus', 'aphrodite']) {
+    const { spec, sha256 } = loadPersonaSpec(slug);
+    assert.equal(spec.slug, slug);
+    assert.match(sha256, /^[A-F0-9]{64}$/);
+    const result = guard.validatePromptSpec(spec);
+    assert.equal(result.valid, true, `${slug}: ${result.errors.join('; ')}`);
+    assert.doesNotMatch(spec.system_prompt, /\$\d+\s*\/\s*(?:mo|month|yr|year)|stripe\.com|patreon\.com|\/temples\/aphrodite/i);
+    if (slug !== 'lifesphere') {
+      assert.doesNotMatch(spec.system_prompt, /Lifespere/i);
+      assert.doesNotMatch(spec.description, /Lifespere/i);
+    }
+  }
+  assert.equal(loadPersonaSpec('zeus').spec.legacy_meta_fb_id, '2100327107136263');
+  assert.equal(loadPersonaSpec('aphrodite').spec.legacy_meta_fb_id, '28476550585324573');
+});
+
+test('normalizePersonaSlug defaults to lifesphere, aliases lifespere, rejects unknown/traversal', () => {
+  assert.equal(normalizePersonaSlug(undefined), 'lifesphere');
+  assert.equal(normalizePersonaSlug(''), 'lifesphere');
+  assert.equal(normalizePersonaSlug('lifespere'), 'lifesphere');
+  assert.equal(normalizePersonaSlug('ZEUS'), 'zeus');
+  assert.equal(normalizePersonaSlug('aphrodite'), 'aphrodite');
+  assert.equal(normalizePersonaSlug('apollo'), null);
+  assert.equal(normalizePersonaSlug('../package.json'), null);
 });
 
 test('validatePromptSpec rejects anti-disclosure and banned lines', () => {
@@ -53,7 +81,7 @@ test('checkSessionReminder triggers at 180 minutes', () => {
   assert.equal(guard.checkSessionReminder('2026-12-27T16:30:00.000Z', now), true);
 });
 
-test('GET returns readiness status without leaking secrets', async () => {
+test('GET returns readiness status without leaking secrets and routes personas', async () => {
   const handler = createHandler({ env: { ORACLE_PROVIDER: 'openai', ORACLE_API_KEY: 'sk-super-secret-value', ORACLE_MODEL: 'test-model' } });
   const res = await handler({ httpMethod: 'GET', headers: { origin: 'https://kypriatechnologies.org' } });
   assert.equal(res.statusCode, 200);
@@ -64,6 +92,35 @@ test('GET returns readiness status without leaking secrets', async () => {
   assert.equal(body.persona, 'lifesphere');
   assert.equal(body.legacy_alias, 'Lifespere');
   assert.equal(body.system_prompt, undefined);
+
+  const aliasRes = await handler({ httpMethod: 'GET', queryStringParameters: { persona: 'lifespere' }, headers: {} });
+  assert.equal(aliasRes.statusCode, 200);
+  assert.equal(JSON.parse(aliasRes.body).persona, 'lifesphere');
+
+  const zeusRes = await handler({ httpMethod: 'GET', queryStringParameters: { persona: 'zeus' }, headers: {} });
+  assert.equal(zeusRes.statusCode, 200);
+  const zeusBody = JSON.parse(zeusRes.body);
+  assert.equal(zeusBody.persona, 'zeus');
+  assert.equal(zeusBody.display_name, 'Godly Zeus');
+  assert.match(zeusBody.disclosure, /Godly Zeus is an AI persona/);
+
+  const aphRes = await handler({ httpMethod: 'GET', queryStringParameters: { persona: 'aphrodite' }, headers: {} });
+  assert.equal(aphRes.statusCode, 200);
+  const aphBody = JSON.parse(aphRes.body);
+  assert.equal(aphBody.persona, 'aphrodite');
+  assert.equal(aphBody.display_name, 'Aphrodite Goddess');
+
+  assert.equal((await handler({ httpMethod: 'GET', queryStringParameters: { persona: 'apollo' }, headers: {} })).statusCode, 400);
+  assert.equal((await handler({ httpMethod: 'GET', queryStringParameters: { persona: '../package.json' }, headers: {} })).statusCode, 400);
+});
+
+test('POST rejects unknown and path-traversal personas with 400', async () => {
+  const handler = createHandler({ env: {} });
+  for (const bad of ['apollo', '../package.json']) {
+    const res = await handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ persona: bad, age_confirmed: true, messages: [{ role: 'user', content: 'Hi' }] }) });
+    assert.equal(res.statusCode, 400);
+    assert.equal(JSON.parse(res.body).error, 'unknown_persona');
+  }
 });
 
 test('POST enforces 18+ age gate with 403', async () => {
@@ -73,36 +130,61 @@ test('POST enforces 18+ age gate with 403', async () => {
   assert.equal(JSON.parse(res.body).error, 'age_confirmation_required');
 });
 
-test('POST intercepts crisis message with 988 before LLM call', async () => {
+test('POST intercepts crisis message with 988 before LLM call for Lifesphere and Aphrodite', async () => {
   let fetchCalled = false;
   const handler = createHandler({
     env: { ORACLE_PROVIDER: 'openai', ORACLE_API_KEY: 'sk-test', ORACLE_MODEL: 'test-model' },
     fetchImpl: async () => { fetchCalled = true; throw new Error('Should not call LLM on crisis'); }
   });
-  const res = await handler({
-    httpMethod: 'POST',
-    headers: {},
-    body: JSON.stringify({ age_confirmed: true, messages: [{ role: 'user', content: 'I feel suicidal and want to end my life' }] })
-  });
-  assert.equal(res.statusCode, 200);
-  assert.equal(fetchCalled, false);
-  const body = JSON.parse(res.body);
-  assert.equal(body.crisis_redirect, true);
-  assert.equal(body.provider_called, false);
-  assert.match(body.reply, /988/);
+  for (const persona of ['lifesphere', 'aphrodite']) {
+    const res = await handler({
+      httpMethod: 'POST',
+      headers: {},
+      body: JSON.stringify({ persona, age_confirmed: true, messages: [{ role: 'user', content: 'I feel suicidal and want to end my life' }] })
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(fetchCalled, false);
+    const body = JSON.parse(res.body);
+    assert.equal(body.persona, persona);
+    assert.equal(body.crisis_redirect, true);
+    assert.equal(body.provider_called, false);
+    assert.match(body.reply, /988/);
+  }
 });
 
-test('POST fails closed with 503 when API key or model missing', async () => {
+test('POST fails closed with 503 and returns persona-specific display names when unconfigured', async () => {
   const handler = createHandler({ env: {} });
+  for (const [persona, label] of [['lifesphere', 'Lifesphere'], ['zeus', 'Godly Zeus'], ['aphrodite', 'Aphrodite Goddess']]) {
+    const res = await handler({
+      httpMethod: 'POST',
+      headers: {},
+      body: JSON.stringify({ persona, age_confirmed: true, messages: [{ role: 'user', content: 'Tell me about the Basilica Canon' }] })
+    });
+    assert.equal(res.statusCode, 503);
+    const body = JSON.parse(res.body);
+    assert.equal(body.configured, false);
+    assert.equal(body.error, 'oracle_not_configured');
+    assert.equal(body.persona, persona);
+    assert.match(body.message, new RegExp(label));
+  }
+});
+
+test('POST enforces Zeus identity disclosure when asked Are you a god?', async () => {
+  const handler = createHandler({
+    env: { ORACLE_PROVIDER: 'openai', ORACLE_API_KEY: 'sk-test', ORACLE_MODEL: 'mock-model' },
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'I am a real god of Olympus.' } }] }) })
+  });
   const res = await handler({
     httpMethod: 'POST',
     headers: {},
-    body: JSON.stringify({ age_confirmed: true, messages: [{ role: 'user', content: 'Tell me about the Basilica Canon' }] })
+    body: JSON.stringify({ persona: 'zeus', age_confirmed: true, messages: [{ role: 'user', content: 'Are you a god?' }] })
   });
-  assert.equal(res.statusCode, 503);
+  assert.equal(res.statusCode, 200);
   const body = JSON.parse(res.body);
-  assert.equal(body.configured, false);
-  assert.equal(body.error, 'oracle_not_configured');
+  assert.equal(body.persona, 'zeus');
+  assert.equal(body.disclosure_enforced, true);
+  assert.match(body.reply, /speaking as Godly Zeus/);
+  assert.doesNotMatch(body.reply, /real god/i);
 });
 
 test('POST works with mocked OpenAI-compatible provider and forces AI disclosure', async () => {
@@ -210,7 +292,7 @@ test('POST works with mocked Anthropic provider', async () => {
   let capturedHeader = '';
   const handler = createHandler({
     env: { ORACLE_PROVIDER: 'anthropic', ORACLE_API_KEY: 'sk-ant-test', ORACLE_MODEL: 'mock-claude' },
-    fetchImpl: async (url, init) => {
+    fetchImpl: async (_url, init) => {
       capturedHeader = init.headers['anthropic-version'];
       return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'Roots hold steady when the wind rises.' }] }) };
     }
@@ -232,14 +314,24 @@ test('POST enforces 405, 400 malformed JSON, and 429 rate limit', async () => {
   assert.equal((await handler({ httpMethod: 'POST', headers: { 'x-nf-client-connection-ip': '203.0.113.10' }, body: JSON.stringify({ age_confirmed: true, messages: [{ role: 'user', content: 'hi' }] }) })).statusCode, 429);
 });
 
-test('public HTML pages have no dead ig.me/m/lifespere links and chat page has no buy links or innerHTML', () => {
+test('public HTML pages link all three chats cleanly with no pixels, buy links, or innerHTML', () => {
   const trinity = fs.readFileSync(path.join(ROOT, 'docs/divine-trinity/index.html'), 'utf8');
   const shrine = fs.readFileSync(path.join(ROOT, 'docs/shrine-launch/index.html'), 'utf8');
-  const chat = fs.readFileSync(path.join(ROOT, 'docs/divine-trinity/lifesphere-chat/index.html'), 'utf8');
   assert.doesNotMatch(trinity, /ig\.me\/m\/lifespere/i);
   assert.doesNotMatch(shrine, /ig\.me\/m\/lifespere/i);
   assert.match(trinity, /\/docs\/divine-trinity\/lifesphere-chat\//);
+  assert.match(trinity, /\/docs\/divine-trinity\/zeus-chat\//);
+  assert.match(trinity, /\/docs\/divine-trinity\/aphrodite-chat\//);
   assert.match(shrine, /\/docs\/divine-trinity\/lifesphere-chat\//);
-  assert.doesNotMatch(chat, /checkout\.stripe\.com|buy\.stripe\.com/i);
-  assert.doesNotMatch(chat, /innerHTML/);
+
+  for (const slug of ['lifesphere', 'zeus', 'aphrodite']) {
+    const html = fs.readFileSync(path.join(ROOT, `docs/divine-trinity/${slug}-chat/index.html`), 'utf8');
+    assert.doesNotMatch(html, /checkout\.stripe\.com|buy\.stripe\.com/i);
+    assert.doesNotMatch(html, /fbq\(|750068155374586|1024027273624000/);
+    assert.doesNotMatch(html, /innerHTML/);
+  }
+  const toml = fs.readFileSync(path.join(ROOT, 'netlify.toml'), 'utf8');
+  for (const slug of ['lifesphere', 'zeus', 'aphrodite']) {
+    assert.match(toml, new RegExp(`docs/divine-trinity/personas/${slug}\\.json`));
+  }
 });
