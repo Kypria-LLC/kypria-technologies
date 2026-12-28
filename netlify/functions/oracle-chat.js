@@ -183,6 +183,20 @@ function getProviderConfig(env) {
     missing
   };
 }
+
+// A redirected turn ends the provider context. Older clients may still send it
+// and its resource notice on later requests. The current user turn was checked
+// separately and must still get its own 988 response when appropriate.
+function contextAfterRedirect(messages) {
+  for (let i = messages.length - 2; i >= 0; i--) {
+    if (messages[i].role !== 'user' || !checkCrisis(messages[i].content)) continue;
+    let start = i + 1;
+    while (start < messages.length && messages[start].role !== 'user') start++;
+    return messages.slice(start);
+  }
+  return messages;
+}
+
 async function callUpstreamProvider({ config, systemPrompt, messages, fetchImpl }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -375,7 +389,9 @@ function createHandler(deps = {}) {
     }
     const identityAsked = checkAiIdentityQuestion(lastMessage.content);
     try {
-      const rawReply = await callUpstreamProvider({ config, systemPrompt: loaded.spec.system_prompt, messages, fetchImpl });
+      const rawReply = await callUpstreamProvider({
+        config, systemPrompt: loaded.spec.system_prompt, messages: contextAfterRedirect(messages), fetchImpl
+      });
       const compliant = enforceOutputCompliance(rawReply, identityAsked, loaded.spec);
       return {
         statusCode: 200,
