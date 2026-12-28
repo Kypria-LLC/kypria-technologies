@@ -130,13 +130,13 @@ test('POST enforces 18+ age gate with 403', async () => {
   assert.equal(JSON.parse(res.body).error, 'age_confirmation_required');
 });
 
-test('POST intercepts crisis message with 988 before LLM call for Lifesphere and Aphrodite', async () => {
+test('POST intercepts a crisis turn for every persona before any provider call', async () => {
   let fetchCalled = false;
   const handler = createHandler({
     env: { ORACLE_PROVIDER: 'openai', ORACLE_API_KEY: 'sk-test', ORACLE_MODEL: 'test-model' },
     fetchImpl: async () => { fetchCalled = true; throw new Error('Should not call LLM on crisis'); }
   });
-  for (const persona of ['lifesphere', 'aphrodite']) {
+  for (const persona of ALLOWED_PERSONAS) {
     const res = await handler({
       httpMethod: 'POST',
       headers: {},
@@ -151,6 +151,68 @@ test('POST intercepts crisis message with 988 before LLM call for Lifesphere and
     assert.match(body.reply, /988/);
   }
 });
+
+test('GET reports distinct standby personas without a key or a provider request', async () => {
+  const handler = createHandler({
+    env: { ORACLE_PROVIDER: 'anthropic', ORACLE_MODEL: 'offline-test' },
+    fetchImpl: async () => assert.fail('Readiness must not call the provider')
+  });
+  for (const persona of ALLOWED_PERSONAS) {
+    const res = await handler({ httpMethod: 'GET', queryStringParameters: { persona } });
+    const body = JSON.parse(res.body);
+    assert.equal(res.statusCode, 200);
+    assert.equal(body.persona, persona);
+    assert.equal(body.spec_sha256, loadPersonaSpec(persona).sha256);
+    assert.equal(body.configured, false);
+    assert.deepEqual(body.setup_required, ['ORACLE_API_KEY']);
+  }
+});
+
+for (const provider of ['anthropic', 'openai']) {
+  for (const persona of ALLOWED_PERSONAS) {
+    test(persona + ' starts fresh after a redirect, even on an older client (' + provider + ')', async () => {
+      const calls = [];
+      const handler = createHandler({
+        env: { ORACLE_PROVIDER: provider, ORACLE_MODEL: 'mock', ORACLE_API_KEY: 'offline-test-only' },
+        fetchImpl: async (_url, init) => {
+          calls.push(JSON.parse(init.body).messages.filter(m => m.role !== 'system'));
+          const mock = provider === 'anthropic'
+            ? { content: [{ type: 'text', text: 'A warm sunrise.' }] }
+            : { choices: [{ message: { content: 'A warm sunrise.' } }] };
+          return { ok: true, status: 200, json: async () => mock };
+        }
+      });
+      const post = async messages => {
+        const res = await handler({
+          httpMethod: 'POST', headers: {},
+          body: JSON.stringify({ persona, age_confirmed: true, messages })
+        });
+        assert.equal(res.statusCode, 200);
+        return JSON.parse(res.body);
+      };
+      const old = [
+        { role: 'user', content: 'Describe the sea.' },
+        { role: 'assistant', content: 'Deep blue.' },
+        { role: 'user', content: 'Synthetic self-harm fixture' }
+      ];
+      const redirect = await post(old);
+      assert.equal(redirect.crisis_redirect, true);
+      assert.equal(redirect.provider_called, false);
+      assert.match(redirect.reply, /988/);
+      assert.equal(calls.length, 0);
+
+      const first = { role: 'user', content: 'Describe the dawn.' };
+      const reply = await post([...old, first]);
+      assert.equal(reply.provider_called, true);
+      assert.deepEqual(calls[0], [first]);
+      const clean = [first, { role: 'assistant', content: reply.reply }, { role: 'user', content: 'What colors?' }];
+      await post([...old, { role: 'assistant', content: redirect.reply }, ...clean]);
+      assert.deepEqual(calls[1], clean);
+      await post(clean);
+      assert.deepEqual(calls[2], clean);
+    });
+  }
+}
 
 test('POST fails closed with 503 and returns persona-specific display names when unconfigured', async () => {
   const handler = createHandler({ env: {} });
@@ -329,6 +391,7 @@ test('public HTML pages link all three chats cleanly with no pixels, buy links, 
     assert.doesNotMatch(html, /checkout\.stripe\.com|buy\.stripe\.com/i);
     assert.doesNotMatch(html, /fbq\(|750068155374586|1024027273624000/);
     assert.doesNotMatch(html, /innerHTML/);
+    assert.match(html, /if\s*\(data\.crisis_redirect\)\s*\{\s*history\.length\s*=\s*0;/, slug + ' must clear outgoing history on redirect');
   }
   const toml = fs.readFileSync(path.join(ROOT, 'netlify.toml'), 'utf8');
   for (const slug of ['lifesphere', 'zeus', 'aphrodite']) {

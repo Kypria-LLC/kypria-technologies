@@ -325,6 +325,7 @@
           if (data.reminder_3h) reminderBar.classList.add('visible');
           var replyText = data.reply || '';
           if (data.crisis_redirect) {
+            history.length = 0;
             appendMessage('assistant', replyText, 'msg-crisis', 'Support Resources');
           } else {
             history.push({ role: 'assistant', content: replyText });
