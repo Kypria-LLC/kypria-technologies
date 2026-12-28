@@ -398,3 +398,100 @@ test('public HTML pages link all three chats cleanly with no pixels, buy links, 
     assert.match(toml, new RegExp(`docs/divine-trinity/personas/${slug}\\.json`));
   }
 });
+
+test('POST logs sanitized upstream error diagnostics without leaking API keys', async () => {
+  const logs = [];
+  const handler = createHandler({
+    env: { ORACLE_PROVIDER: 'anthropic', ORACLE_API_KEY: 'sk-ant-api03-supersecret', ORACLE_MODEL: 'claude-sonnet-5-6' },
+    logError: (line) => logs.push(line),
+    fetchImpl: async () => ({
+      ok: false,
+      status: 400,
+      headers: { get: (k) => (k.toLowerCase() === 'request-id' ? 'req_01test123' : null) },
+      text: async () => JSON.stringify({
+        error: {
+          type: 'invalid_request_error',
+          message: 'Key sk-ant-api03-supersecret requires anthropic-workspace-id header'
+        }
+      })
+    })
+  });
+  const res = await handler({
+    httpMethod: 'POST',
+    headers: {},
+    body: JSON.stringify({ persona: 'zeus', age_confirmed: true, messages: [{ role: 'user', content: 'Hello' }] })
+  });
+  assert.equal(res.statusCode, 502);
+  const body = JSON.parse(res.body);
+  assert.equal(body.error, 'upstream_error');
+  assert.equal(logs.length, 1);
+  assert.doesNotMatch(logs[0], /supersecret/);
+  const entry = JSON.parse(logs[0]);
+  assert.equal(entry.event, 'oracle_upstream_failure');
+  assert.equal(entry.persona, 'zeus');
+  assert.equal(entry.provider, 'anthropic');
+  assert.equal(entry.model, 'claude-sonnet-5-6');
+  assert.equal(entry.status, 400);
+  assert.equal(entry.upstream_type, 'invalid_request_error');
+  assert.match(entry.upstream_message, /sk-REDACTED/);
+  assert.match(entry.upstream_message, /anthropic-workspace-id/);
+  assert.equal(entry.request_id, 'req_01test123');
+  assert.equal(entry.workspace_header_sent, false);
+});
+
+test('POST sends anthropic-workspace-id only when ORACLE_ANTHROPIC_WORKSPACE_ID is set', async () => {
+  const seenHeaders = [];
+  const makeHandler = (extraEnv) => createHandler({
+    env: { ORACLE_PROVIDER: 'anthropic', ORACLE_API_KEY: 'sk-ant-test', ORACLE_MODEL: 'claude-sonnet-5-6', ...extraEnv },
+    fetchImpl: async (_url, init) => {
+      seenHeaders.push(init.headers);
+      return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'Light answers clearly.' }] }) };
+    }
+  });
+  const r1 = await makeHandler({})({
+    httpMethod: 'POST',
+    headers: {},
+    body: JSON.stringify({ persona: 'aphrodite', age_confirmed: true, messages: [{ role: 'user', content: 'Hello' }] })
+  });
+  const r2 = await makeHandler({ ORACLE_ANTHROPIC_WORKSPACE_ID: 'wrkspc_01ExampleId' })({
+    httpMethod: 'POST',
+    headers: {},
+    body: JSON.stringify({ persona: 'aphrodite', age_confirmed: true, messages: [{ role: 'user', content: 'Hello' }] })
+  });
+  assert.equal(r1.statusCode, 200);
+  assert.equal(r2.statusCode, 200);
+  assert.equal('anthropic-workspace-id' in seenHeaders[0], false);
+  assert.equal(seenHeaders[1]['anthropic-workspace-id'], 'wrkspc_01ExampleId');
+});
+
+test('POST sanitizes and truncates unexpected thrown exception messages before logging', async () => {
+  const logs = [];
+  const rawMessage =
+    'Request failed with sk-ant-api03-leakvalue and Bearer tok_secret999 and x-api-key: rawhdrkey ' +
+    'while connecting to upstream\n' +
+    'x'.repeat(240);
+  assert.ok(rawMessage.length > 300);
+  const handler = createHandler({
+    env: { ORACLE_PROVIDER: 'anthropic', ORACLE_API_KEY: 'sk-ant-api03-leakvalue', ORACLE_MODEL: 'claude-sonnet-5-6' },
+    logError: (line) => logs.push(line),
+    fetchImpl: async () => {
+      throw new Error(rawMessage);
+    }
+  });
+  const res = await handler({
+    httpMethod: 'POST',
+    headers: {},
+    body: JSON.stringify({ persona: 'lifesphere', age_confirmed: true, messages: [{ role: 'user', content: 'Hello' }] })
+  });
+  assert.equal(res.statusCode, 502);
+  assert.equal(JSON.parse(res.body).error, 'upstream_error');
+  assert.equal(logs.length, 1);
+  assert.doesNotMatch(logs[0], /leakvalue|tok_secret999|rawhdrkey|\n/);
+  const entry = JSON.parse(logs[0]);
+  assert.equal(entry.event, 'oracle_upstream_failure');
+  assert.equal(entry.status, null);
+  assert.ok(entry.error.length <= 200);
+  assert.match(entry.error, /sk-REDACTED/);
+  assert.match(entry.error, /Bearer REDACTED/);
+  assert.match(entry.error, /x-api-key=REDACTED/);
+});
