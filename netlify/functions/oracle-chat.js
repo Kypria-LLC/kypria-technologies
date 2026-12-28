@@ -190,7 +190,9 @@ function sanitizeLogText(value) {
   if (typeof value !== 'string') return null;
   const cleaned = value
     .replace(/sk-[A-Za-z0-9_-]+/g, 'sk-REDACTED')
+    .replace(/pplx-[A-Za-z0-9_-]+/g, 'pplx-REDACTED')
     .replace(/Bearer\s+\S+/gi, 'Bearer REDACTED')
+    .replace(/(x-api-key|api[_-]?key)\s*[:=]\s*\S+/gi, '$1=REDACTED')
     .replace(/[\r\n\t]+/g, ' ')
     .trim();
   return cleaned ? cleaned.slice(0, 200) : null;
@@ -469,16 +471,19 @@ function createHandler(deps = {}) {
       };
     } catch (err) {
       const isTimeout = err && err.name === 'AbortError';
+      const safeError = isTimeout
+        ? 'upstream_timeout'
+        : sanitizeLogText(err && err.message) || 'upstream_error';
       logError(JSON.stringify({
         event: 'oracle_upstream_failure',
         persona: loaded.spec.slug,
         provider: config.provider,
-        model: config.model,
-        error: isTimeout ? 'upstream_timeout' : (err && err.message) || 'upstream_error',
+        model: sanitizeLogText(config.model),
+        error: safeError,
         status: err && Number.isFinite(err.status) ? err.status : null,
-        upstream_type: (err && err.upstreamType) || null,
-        upstream_message: (err && err.upstreamMessage) || null,
-        request_id: (err && err.requestId) || null,
+        upstream_type: sanitizeLogText(err && err.upstreamType),
+        upstream_message: sanitizeLogText(err && err.upstreamMessage),
+        request_id: sanitizeLogText(err && err.requestId),
         workspace_header_sent: config.provider === 'anthropic' ? Boolean(config.anthropicWorkspaceId) : false
       }));
       return {
