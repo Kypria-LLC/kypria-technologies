@@ -4,8 +4,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const {
-  AI_DISCLOSURE_BANNER,
-  AI_DISCLOSURE_SHORT,
+  getDisclosureBanner,
+  getDisclosureShort,
   CRISIS_RESPONSE_TEXT,
   SESSION_REMINDER_INTERVAL_MINUTES,
   SESSION_REMINDER_TEXT,
@@ -46,12 +46,27 @@ const ALLOWED_ORIGINS = new Set([
   'https://www.kypriatechnologies.org'
 ]);
 
-function loadPersonaSpec() {
-  const candidates = [
-    path.resolve(__dirname, '../../docs/divine-trinity/personas/lifesphere.json'),
-    path.resolve(process.cwd(), 'docs/divine-trinity/personas/lifesphere.json')
-  ];
-  for (const candidate of candidates) {
+const ALLOWED_PERSONAS = new Set(['lifesphere', 'zeus', 'aphrodite']);
+const PERSONA_ALIASES = new Map([['lifespere', 'lifesphere']]);
+
+function normalizePersonaSlug(rawSlug) {
+  if (rawSlug === undefined || rawSlug === null || rawSlug === '') return 'lifesphere';
+  if (typeof rawSlug !== 'string') return null;
+  const cleaned = rawSlug.trim().toLowerCase();
+  if (!cleaned) return 'lifesphere';
+  const mapped = PERSONA_ALIASES.get(cleaned) || cleaned;
+  return ALLOWED_PERSONAS.has(mapped) ? mapped : null;
+}
+
+function loadPersonaSpec(rawSlug = 'lifesphere') {
+  const slug = normalizePersonaSlug(rawSlug);
+  if (!slug) {
+    const err = new Error(`Unknown persona: ${String(rawSlug).slice(0, 40)}`);
+    err.code = 'unknown_persona';
+    throw err;
+  }
+  const rel = `docs/divine-trinity/personas/${slug}.json`;
+  for (const candidate of [path.resolve(__dirname, '../../', rel), path.resolve(process.cwd(), rel)]) {
     if (fs.existsSync(candidate)) {
       const raw = fs.readFileSync(candidate, 'utf8');
       const spec = JSON.parse(raw);
@@ -59,7 +74,26 @@ function loadPersonaSpec() {
       return { spec, sha256 };
     }
   }
-  throw new Error('Missing canonical persona spec: docs/divine-trinity/personas/lifesphere.json');
+  throw new Error(`Missing canonical persona spec: ${rel}`);
+}
+
+function loadAllPersonaSpecs() {
+  const map = new Map();
+  for (const slug of ALLOWED_PERSONAS) {
+    const loaded = loadPersonaSpec(slug);
+    const validation = validatePromptSpec(loaded.spec);
+    if (!validation.valid) throw new Error(`Invalid ${slug} spec: ${validation.errors.join('; ')}`);
+    map.set(slug, loaded);
+  }
+  return map;
+}
+
+function getQueryPersona(event) {
+  const qs = event && event.queryStringParameters;
+  if (qs && typeof qs.persona === 'string') return qs.persona;
+  const rawUrl = event && typeof event.rawUrl === 'string' ? event.rawUrl : '';
+  if (rawUrl) { try { return new URL(rawUrl).searchParams.get('persona'); } catch { return undefined; } }
+  return undefined;
 }
 
 function resolveAllowedOrigin(originHeader, env) {
@@ -218,9 +252,23 @@ function createHandler(deps = {}) {
   const env = deps.env || process.env;
   const fetchImpl = deps.fetchImpl || globalThis.fetch;
   const nowFn = deps.nowFn || (() => Date.now());
-  const loaded = deps.spec ? { spec: deps.spec, sha256: deps.specSha256 || 'injected' } : loadPersonaSpec();
-  const validation = validatePromptSpec(loaded.spec);
-  if (!validation.valid) throw new Error(`Invalid Lifesphere spec: ${validation.errors.join('; ')}`);
+  let injected = null;
+  if (deps.spec) {
+    const validation = validatePromptSpec(deps.spec);
+    if (!validation.valid) throw new Error(`Invalid injected spec: ${validation.errors.join('; ')}`);
+    injected = { spec: deps.spec, sha256: deps.specSha256 || 'injected' };
+  }
+  const specMap = injected ? null : (deps.specs || loadAllPersonaSpecs());
+  function resolvePersona(rawPersona) {
+    if (injected) {
+      if (rawPersona !== undefined && rawPersona !== null && rawPersona !== '') {
+        if (!normalizePersonaSlug(rawPersona)) return null;
+      }
+      return injected;
+    }
+    const slug = normalizePersonaSlug(rawPersona);
+    return slug ? specMap.get(slug) || null : null;
+  }
 
   const parsedLimit = Number.parseInt(env.ORACLE_RATE_LIMIT_PER_MIN || '', 10);
   const limitPerMin = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : DEFAULT_RATE_LIMIT;
@@ -236,6 +284,10 @@ function createHandler(deps = {}) {
     const config = getProviderConfig(env);
 
     if (method === 'GET') {
+      const loaded = resolvePersona(getQueryPersona(event));
+      if (!loaded) {
+        return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'unknown_persona', allowed_personas: Array.from(ALLOWED_PERSONAS) }) };
+      }
       return {
         statusCode: 200,
         headers,
@@ -244,6 +296,7 @@ function createHandler(deps = {}) {
           persona: loaded.spec.slug,
           display_name: loaded.spec.display_name,
           legacy_alias: loaded.spec.legacy_meta_display_name,
+          available_personas: Array.from(ALLOWED_PERSONAS),
           configured: config.configured,
           provider: config.provider,
           model_configured: Boolean(config.model),
@@ -254,7 +307,7 @@ function createHandler(deps = {}) {
           age_gate_required: true,
           reminder_interval_minutes: SESSION_REMINDER_INTERVAL_MINUTES,
           recovery_status: loaded.spec.recovery_status,
-          disclosure: AI_DISCLOSURE_BANNER,
+          disclosure: getDisclosureBanner(loaded.spec),
           welcome_message: loaded.spec.welcome_message,
           ice_breakers: loaded.spec.ice_breakers,
           spec_sha256: loaded.sha256
@@ -279,6 +332,12 @@ function createHandler(deps = {}) {
     try { payload = JSON.parse(rawBody); } catch {
       return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'invalid_json' }) };
     }
+    const requestedPersona = payload && payload.persona !== undefined ? payload.persona : getQueryPersona(event);
+    const loaded = resolvePersona(requestedPersona);
+    if (!loaded) {
+      return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'unknown_persona', allowed_personas: Array.from(ALLOWED_PERSONAS) }) };
+    }
+    const shortDisclosure = getDisclosureShort(loaded.spec);
     if (!payload || payload.age_confirmed !== true) {
       return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'age_confirmation_required', message: 'Please confirm you are 18 or older to chat with this AI persona.' }) };
     }
@@ -294,7 +353,7 @@ function createHandler(deps = {}) {
         headers,
         body: JSON.stringify({
           ok: true, persona: loaded.spec.slug, legacy_alias: loaded.spec.legacy_meta_display_name, is_ai: true,
-          reply: CRISIS_RESPONSE_TEXT, disclosure: AI_DISCLOSURE_SHORT, disclosure_enforced: true,
+          reply: CRISIS_RESPONSE_TEXT, disclosure: shortDisclosure, disclosure_enforced: true,
           crisis_redirect: true, provider_called: false, reminder_3h: reminder3h,
           reminder_message: reminder3h ? SESSION_REMINDER_TEXT : null
         })
@@ -306,8 +365,8 @@ function createHandler(deps = {}) {
         headers,
         body: JSON.stringify({
           ok: false, error: 'oracle_not_configured', configured: false, persona: loaded.spec.slug,
-          disclosure: AI_DISCLOSURE_SHORT, setup_required: config.missing,
-          message: 'Lifesphere is rebuilt and awaiting API key and model activation.'
+          disclosure: shortDisclosure, setup_required: config.missing,
+          message: `${loaded.spec.display_name} is rebuilt on kypriatechnologies.org and awaiting API key and model activation.`
         })
       };
     }
@@ -317,13 +376,13 @@ function createHandler(deps = {}) {
     const identityAsked = checkAiIdentityQuestion(lastMessage.content);
     try {
       const rawReply = await callUpstreamProvider({ config, systemPrompt: loaded.spec.system_prompt, messages, fetchImpl });
-      const compliant = enforceOutputCompliance(rawReply, identityAsked);
+      const compliant = enforceOutputCompliance(rawReply, identityAsked, loaded.spec);
       return {
         statusCode: 200,
         headers,
         body: JSON.stringify({
           ok: true, persona: loaded.spec.slug, legacy_alias: loaded.spec.legacy_meta_display_name, is_ai: true,
-          reply: compliant.reply, disclosure: AI_DISCLOSURE_SHORT, disclosure_enforced: compliant.disclosure_enforced,
+          reply: compliant.reply, disclosure: shortDisclosure, disclosure_enforced: compliant.disclosure_enforced,
           crisis_redirect: false, provider_called: true, reminder_3h: reminder3h,
           reminder_message: reminder3h ? SESSION_REMINDER_TEXT : null
         })
@@ -349,3 +408,6 @@ exports.handler = async function handler(event, context) {
 };
 exports.createHandler = createHandler;
 exports.loadPersonaSpec = loadPersonaSpec;
+exports.loadAllPersonaSpecs = loadAllPersonaSpecs;
+exports.ALLOWED_PERSONAS = ALLOWED_PERSONAS;
+exports.normalizePersonaSlug = normalizePersonaSlug;

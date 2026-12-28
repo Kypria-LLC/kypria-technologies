@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Godly Zeus Oracle Chat | Kypria Technologies</title>
+  <meta name="description" content="Self-hosted web oracle for Godly Zeus, a creative AI persona crafted by Kypria Studios.">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/icons/zeus.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #0a0a14;
+      --bg-panel: #131618;
+      --bg-elevated: #1A1F21;
+      --border: rgba(110, 193, 255, 0.3);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-primary: #F2F5F4;
+      --text-secondary: #B4C2BE;
+      --accent-verdant: #6ec1ff;
+      --accent-gold: #d4af37;
+      --accent-amber: #FFB347;
+      --accent-azure: #00CFFD;
+      --danger-bg: rgba(235, 87, 87, 0.14);
+      --danger-border: rgba(235, 87, 87, 0.5);
+      --warn-bg: rgba(255, 179, 71, 0.12);
+      --warn-border: rgba(255, 179, 71, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(110, 193, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(212, 175, 55, 0.09), transparent 40%),
+        var(--bg-obsidian);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+    .disclosure-bar {
+      background: rgba(110, 193, 255, 0.10);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      padding: 0.65rem 1rem;
+      text-align: center;
+    }
+    .disclosure-bar strong { color: var(--accent-amber); }
+    .reminder-bar {
+      display: none;
+      background: var(--warn-bg);
+      border-bottom: 1px solid var(--warn-border);
+      color: var(--accent-amber);
+      font-size: 0.85rem;
+      padding: 0.6rem 1rem;
+      text-align: center;
+    }
+    .reminder-bar.visible { display: block; }
+    .shell {
+      width: 100%; max-width: 860px; margin: 0 auto;
+      padding: 1.25rem 1rem 1.5rem; flex: 1;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .oracle-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--accent-gold); padding: 3px;
+      background: rgba(212, 175, 55, 0.08);
+    }
+    .brand h1 {
+      font-family: 'Cinzel', Georgia, serif; font-size: 1.35rem;
+      color: var(--accent-gold); letter-spacing: 0.04em;
+    }
+    .brand-sub { font-size: 0.8rem; color: var(--text-secondary); }
+    .nav-group { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .status-pill {
+      font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem;
+      border-radius: 999px; border: 1px solid var(--border-subtle);
+      color: var(--text-secondary); background: var(--bg-panel);
+    }
+    .status-pill.live { color: var(--accent-verdant); border-color: var(--border); }
+    .status-pill.standby { color: var(--accent-amber); border-color: var(--warn-border); background: var(--warn-bg); }
+    .nav-link { font-size: 0.82rem; color: var(--accent-azure); text-decoration: none; }
+    .nav-link:hover { text-decoration: underline; }
+    .standby-card {
+      display: none; background: var(--warn-bg); border: 1px solid var(--warn-border);
+      border-radius: 10px; padding: 0.8rem 1rem; font-size: 0.88rem; color: var(--text-primary);
+    }
+    .standby-card.visible { display: block; }
+    .age-gate {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem;
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .age-gate.hidden { display: none; }
+    .age-gate h2 { font-family: 'Cinzel', Georgia, serif; font-size: 1.05rem; color: var(--accent-gold); }
+    .age-gate p { font-size: 0.9rem; color: var(--text-secondary); }
+    .btn-primary {
+      align-self: flex-start; background: var(--accent-verdant); color: #06101b;
+      font-weight: 600; border: none; border-radius: 8px; padding: 0.6rem 1.15rem;
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--border-subtle); border-radius: 8px;
+      padding: 0.45rem 0.8rem; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--border); color: var(--text-primary); }
+    .chat-panel {
+      background: var(--bg-panel); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 1rem; flex: 1;
+      min-height: 360px; max-height: 58vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .msg {
+      max-width: 86%; padding: 0.75rem 0.95rem; border-radius: 12px;
+      font-size: 0.93rem; white-space: pre-wrap; word-break: break-word;
+    }
+    .msg-assistant { align-self: flex-start; background: var(--bg-elevated); border: 1px solid var(--border); }
+    .msg-user { align-self: flex-end; background: rgba(110, 193, 255, 0.14); border: 1px solid rgba(110, 193, 255, 0.4); }
+    .msg-crisis { align-self: flex-start; background: var(--danger-bg); border: 1px solid var(--danger-border); max-width: 100%; }
+    .msg-meta {
+      font-size: 0.72rem; color: var(--accent-gold); margin-bottom: 0.28rem;
+      letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .starters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .starter-btn {
+      background: var(--bg-elevated); color: var(--text-secondary);
+      border: 1px solid var(--border-subtle); border-radius: 999px;
+      padding: 0.35rem 0.8rem; font-size: 0.8rem; cursor: pointer;
+    }
+    .starter-btn:hover:not(:disabled) { border-color: var(--accent-verdant); color: var(--text-primary); }
+    .starter-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .composer { display: flex; gap: 0.6rem; align-items: flex-end; }
+    .composer textarea {
+      flex: 1; background: var(--bg-panel); color: var(--text-primary);
+      border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 0.65rem 0.85rem; font-family: inherit; font-size: 0.92rem;
+      resize: vertical; min-height: 46px; max-height: 140px;
+    }
+    .composer textarea:focus { outline: none; border-color: var(--accent-verdant); }
+    .footer-note {
+      font-size: 0.78rem; color: var(--text-secondary);
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);
+    }
+    .footer-note a { color: var(--accent-azure); text-decoration: none; }
+    .footer-note a:hover { text-decoration: underline; }
+    .sr-only { position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+  <div class="disclosure-bar" role="note" aria-label="AI Disclosure">
+    <strong>AI Persona Disclosure:</strong> Godly Zeus is an AI persona created by Kypria Studios for creative mythology and reflection -- not a human, therapist, doctor, lawyer, or financial advisor.
+  </div>
+  <div id="reminderBar" class="reminder-bar" role="status">
+    Reminder: You have been chatting with an AI persona created by Kypria Studios for over 3 hours. Take a break when you need one, and reach out to people you trust or qualified professionals for real-world support.
+  </div>
+  <main class="shell">
+    <header class="oracle-header">
+      <div class="brand">
+        <img src="../../../assets/icons/zeus.svg" alt="Godly Zeus emblem" class="brand-icon">
+        <div>
+          <h1>Godly Zeus Oracle</h1>
+          <div class="brand-sub">Self-hosted web chat (first flame of the Divine Trinity)</div>
+        </div>
+      </div>
+      <div class="nav-group">
+        <span id="statusPill" class="status-pill">Checking status...</span>
+        <button id="clearBtn" type="button" class="btn-ghost">Clear chat</button>
+        <a href="/docs/divine-trinity/aphrodite-chat/" class="nav-link">Aphrodite</a>
+        <a href="/docs/divine-trinity/lifesphere-chat/" class="nav-link">Lifesphere</a>
+        <a href="/docs/zeus-temple/" class="nav-link">Temple Page</a>
+        <a href="/docs/divine-trinity/" class="nav-link">Divine Trinity</a>
+      </div>
+    </header>
+    <div id="standbyCard" class="standby-card" role="status">
+      Godly Zeus is rebuilt on kypriatechnologies.org and awaiting model provider activation (<code>ORACLE_API_KEY</code> and <code>ORACLE_MODEL</code> in Netlify environment settings). Crisis support resources remain active immediately.
+    </div>
+    <section id="ageGate" class="age-gate" aria-labelledby="ageGateTitle">
+      <h2 id="ageGateTitle">Confirm Before Entering</h2>
+      <p>This interactive chat uses a creative AI persona (Godly Zeus, created by Kypria Studios). Conversations are processed solely to generate a reply and are not stored in Kypria's lead database. You must be 18 or older to continue.</p>
+      <button id="confirmAgeBtn" type="button" class="btn-primary">I am 18+ and understand this is an AI</button>
+    </section>
+    <section id="chatLog" class="chat-panel" role="log" aria-live="polite" aria-label="Conversation with Godly Zeus"></section>
+    <div id="starters" class="starters" aria-label="Suggested prompts"></div>
+    <form id="chatForm" class="composer">
+      <label for="messageInput" class="sr-only">Message Godly Zeus</label>
+      <textarea id="messageInput" rows="1" maxlength="2000" placeholder="Bring a decision, ask about leadership, or explore the Basilica Canon..." disabled></textarea>
+      <button id="sendBtn" type="submit" class="btn-primary" disabled>Send</button>
+    </form>
+    <footer class="footer-note">
+      <span>Need real-world support? US/Canada: call or text <strong>988</strong> (24/7) or visit <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">findahelpline.com</a>.</span>
+      <span>Rebuilt from 2025 Meta export draft (unverified against live character).</span>
+    </footer>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      var API_ENDPOINT = '/api/oracle-chat';
+      var PERSONA = 'zeus';
+      var AGE_KEY = 'zeus_age_confirmed_v1';
+      var START_KEY = 'zeus_session_started_at_v1';
+      var REMINDER_MS = 180 * 60 * 1000;
+      var statusPill = document.getElementById('statusPill');
+      var standbyCard = document.getElementById('standbyCard');
+      var reminderBar = document.getElementById('reminderBar');
+      var ageGate = document.getElementById('ageGate');
+      var confirmAgeBtn = document.getElementById('confirmAgeBtn');
+      var chatLog = document.getElementById('chatLog');
+      var startersEl = document.getElementById('starters');
+      var chatForm = document.getElementById('chatForm');
+      var messageInput = document.getElementById('messageInput');
+      var sendBtn = document.getElementById('sendBtn');
+      var clearBtn = document.getElementById('clearBtn');
+      var ageConfirmed = sessionStorage.getItem(AGE_KEY) === 'true';
+      var sessionStartedAt = sessionStorage.getItem(START_KEY) || '';
+      var busy = false;
+      var history = [];
+      var defaultWelcome = "The sky clears where focus strikes. I am Godly Zeus, a creative AI persona crafted by Kypria Studios as the first voice of the Divine Trinity.";
+      var defaultStarters = ["I'm feeling powerless, how can I tap into my inner strength?","How do I balance my emotions with reason and logic?","How do Zeus, Aphrodite, and Lifesphere work together?","Help me clarify one decisive step I am avoiding."];
+      function appendMessage(role, text, extraClass, metaLabel) {
+        var box = document.createElement('div');
+        box.className = 'msg ' + (extraClass || (role === 'user' ? 'msg-user' : 'msg-assistant'));
+        var meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        meta.textContent = metaLabel || (role === 'user' ? 'You' : 'Godly Zeus (AI Persona)');
+        box.appendChild(meta);
+        var body = document.createElement('div');
+        body.textContent = text;
+        box.appendChild(body);
+        chatLog.appendChild(box);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+      function renderStarters(items) {
+        startersEl.textContent = '';
+        items.forEach(function (prompt) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'starter-btn';
+          btn.textContent = prompt;
+          btn.disabled = !ageConfirmed || busy;
+          btn.addEventListener('click', function () { messageInput.value = prompt; submitMessage(); });
+          startersEl.appendChild(btn);
+        });
+      }
+      function updateControls() {
+        var enabled = ageConfirmed && !busy;
+        messageInput.disabled = !enabled;
+        sendBtn.disabled = !enabled;
+        startersEl.querySelectorAll('button').forEach(function (b) { b.disabled = !enabled; });
+        ageGate.classList.toggle('hidden', ageConfirmed);
+      }
+      function checkReminderTimer() {
+        if (!sessionStartedAt) return;
+        var startedMs = Date.parse(sessionStartedAt);
+        if (Number.isFinite(startedMs) && Date.now() - startedMs >= REMINDER_MS) {
+          reminderBar.classList.add('visible');
+        }
+      }
+      async function loadStatus() {
+        try {
+          var resp = await fetch(API_ENDPOINT + '?persona=' + encodeURIComponent(PERSONA), { method: 'GET' });
+          if (!resp.ok) throw new Error('status_' + resp.status);
+          var data = await resp.json();
+          if (data.configured) {
+            statusPill.textContent = 'Oracle Online';
+            statusPill.className = 'status-pill live';
+            standbyCard.classList.remove('visible');
+          } else {
+            statusPill.textContent = 'Standby (Awaiting Key)';
+            statusPill.className = 'status-pill standby';
+            standbyCard.classList.add('visible');
+          }
+          if (chatLog.children.length === 0) appendMessage('assistant', data.welcome_message || defaultWelcome);
+          renderStarters(Array.isArray(data.ice_breakers) && data.ice_breakers.length ? data.ice_breakers : defaultStarters);
+        } catch (err) {
+          statusPill.textContent = 'Offline / Preview';
+          statusPill.className = 'status-pill standby';
+          standbyCard.classList.add('visible');
+          if (chatLog.children.length === 0) appendMessage('assistant', defaultWelcome);
+          renderStarters(defaultStarters);
+        }
+        updateControls();
+      }
+      async function submitMessage() {
+        if (!ageConfirmed || busy) return;
+        var text = messageInput.value.trim();
+        if (!text) return;
+        if (!sessionStartedAt) {
+          sessionStartedAt = new Date().toISOString();
+          sessionStorage.setItem(START_KEY, sessionStartedAt);
+        }
+        messageInput.value = '';
+        history.push({ role: 'user', content: text });
+        appendMessage('user', text);
+        busy = true;
+        updateControls();
+        try {
+          var resp = await fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ persona: PERSONA, age_confirmed: true, session_started_at: sessionStartedAt, messages: history.slice(-12) })
+          });
+          var data = await resp.json().catch(function () { return {}; });
+          if (!resp.ok) {
+            history.pop();
+            if (resp.status === 503 && data.error === 'oracle_not_configured') {
+              standbyCard.classList.add('visible');
+              appendMessage('assistant', 'Godly Zeus is rebuilt on kypriatechnologies.org and awaiting API key activation (ORACLE_API_KEY and ORACLE_MODEL in Netlify). No message was sent to any third-party provider.', 'msg-assistant', 'System Status');
+            } else {
+              appendMessage('assistant', data.message || 'Unable to reach Godly Zeus right now. Please try again shortly.', 'msg-assistant', 'System Notice');
+            }
+            return;
+          }
+          if (data.reminder_3h) reminderBar.classList.add('visible');
+          var replyText = data.reply || '';
+          if (data.crisis_redirect) {
+            appendMessage('assistant', replyText, 'msg-crisis', 'Support Resources');
+          } else {
+            history.push({ role: 'assistant', content: replyText });
+            appendMessage('assistant', replyText);
+          }
+        } catch (err) {
+          history.pop();
+          appendMessage('assistant', 'Network error reaching /api/oracle-chat. Please check your connection and try again.', 'msg-assistant', 'System Notice');
+        } finally {
+          busy = false;
+          updateControls();
+          checkReminderTimer();
+        }
+      }
+      confirmAgeBtn.addEventListener('click', function () {
+        ageConfirmed = true;
+        sessionStorage.setItem(AGE_KEY, 'true');
+        if (!sessionStartedAt) {
+          sessionStartedAt = new Date().toISOString();
+          sessionStorage.setItem(START_KEY, sessionStartedAt);
+        }
+        updateControls();
+        messageInput.focus();
+      });
+      clearBtn.addEventListener('click', function () {
+        history = [];
+        chatLog.textContent = '';
+        appendMessage('assistant', defaultWelcome);
+      });
+      chatForm.addEventListener('submit', function (evt) { evt.preventDefault(); submitMessage(); });
+      messageInput.addEventListener('keydown', function (evt) {
+        if (evt.key === 'Enter' && !evt.shiftKey) { evt.preventDefault(); submitMessage(); }
+      });
+      setInterval(checkReminderTimer, 60000);
+      loadStatus();
+    })();
+  </script>
+</body>
+</html>

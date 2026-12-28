@@ -70,7 +70,7 @@ functions = "netlify/functions"
 
 
 [functions."oracle-chat"]
-  included_files = ["docs/divine-trinity/personas/lifesphere.json"]
+  included_files = ["docs/divine-trinity/personas/lifesphere.json", "docs/divine-trinity/personas/zeus.json", "docs/divine-trinity/personas/aphrodite.json"]
 
     # Image optimization plugin
 [[plugins]]

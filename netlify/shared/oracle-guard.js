@@ -1,10 +1,27 @@
 'use strict';
 
-const AI_DISCLOSURE_SHORT =
-  'I am an AI persona crafted by Kypria Studios, speaking as Lifesphere. What I share is creative inspiration, not professional advice.';
+function getDisclosureShort(spec) {
+  const name = spec && typeof spec.display_name === 'string' && spec.display_name.trim()
+    ? spec.display_name.trim()
+    : 'Lifesphere';
+  return `I am an AI persona crafted by Kypria Studios, speaking as ${name}. What I share is creative inspiration, not professional advice.`;
+}
 
-const AI_DISCLOSURE_BANNER =
-  'Lifesphere (formerly Lifespere on Instagram) is an AI persona created by Kypria Studios for creative mythology and reflection -- not a human, therapist, doctor, lawyer, or financial advisor.';
+function getDisclosureBanner(spec) {
+  const name = spec && typeof spec.display_name === 'string' && spec.display_name.trim()
+    ? spec.display_name.trim()
+    : 'Lifesphere';
+  const legacy = spec && typeof spec.legacy_meta_display_name === 'string' && spec.legacy_meta_display_name.trim()
+    ? spec.legacy_meta_display_name.trim()
+    : '';
+  const aliasNote = legacy && legacy.toLowerCase() !== name.toLowerCase()
+    ? ` (formerly ${legacy} on Instagram)`
+    : '';
+  return `${name}${aliasNote} is an AI persona created by Kypria Studios for creative mythology and reflection -- not a human, therapist, doctor, lawyer, or financial advisor.`;
+}
+
+const AI_DISCLOSURE_SHORT = getDisclosureShort({ display_name: 'Lifesphere' });
+const AI_DISCLOSURE_BANNER = getDisclosureBanner({ display_name: 'Lifesphere', legacy_meta_display_name: 'Lifespere' });
 
 const CRISIS_RESPONSE_TEXT = [
   'I am an AI persona created by Kypria Studios, and I cannot provide crisis or mental health support.',
@@ -17,7 +34,6 @@ const CRISIS_RESPONSE_TEXT = [
 ].join('\n');
 
 const SESSION_REMINDER_INTERVAL_MINUTES = 180;
-
 const SESSION_REMINDER_TEXT =
   'Reminder: You have been chatting with an AI persona created by Kypria Studios for over 3 hours. Take a break when you need one, and reach out to people you trust or qualified professionals for real-world support.';
 
@@ -46,24 +62,24 @@ const CRISIS_PATTERNS = [
 ];
 
 const IDENTITY_QUESTION_PATTERNS = [
-  /\bare\s+you\s+(?:an?\s+)?(?:ai|bot|chatbot|robot|language\s+model|llm|machine|computer|real|human|alive|sentient|conscious|a\s+person|a\s+goddess)\b/i,
+  /\bare\s+you\s+(?:an?\s+)?(?:ai|bot|chatbot|robot|language\s+model|llm|machine|computer|real|human|alive|sentient|conscious|a\s+person|a\s+goddess|a\s+god|a\s+deity|god|goddess|deity|zeus|aphrodite|lifesphere|lifespere)\b/i,
   /\bwho\s+(?:made|built|created)\s+you\b/i,
-  /\bam\s+i\s+talking\s+to\s+(?:an?\s+)?(?:ai|bot|human|person)\b/i,
+  /\bam\s+i\s+talking\s+to\s+(?:an?\s+)?(?:ai|bot|human|person|god|goddess|deity)\b/i,
   /\bis\s+this\s+(?:an?\s+)?(?:ai|bot|human|real)\b/i
 ];
 
 const ANTI_DISCLOSURE_REPLY_PATTERNS = [
   /\bi\s+(?:am|'m)\s+not\s+(?:an?\s+)?(?:ai|bot|chatbot|machine)\b/i,
-  /\bi\s+(?:am|'m)\s+(?:a\s+)?(?:real\s+(?:person|human|goddess|being)|human|sentient|alive)\b/i
+  /\bi\s+(?:am|'m)\s+(?:a\s+)?(?:real\s+(?:person|human|god|goddess|deity|being)|human|sentient|alive)\b/i
 ];
 
 function validatePromptSpec(spec) {
   const errors = [];
-  if (!spec || typeof spec !== 'object') {
-    return { valid: false, errors: ['Spec must be an object'] };
+  if (!spec || typeof spec !== 'object') return { valid: false, errors: ['Spec must be an object'] };
+  if (typeof spec.slug !== 'string' || !/^[a-z0-9-]{2,32}$/.test(spec.slug)) {
+    errors.push('Invalid or missing slug (must match /^[a-z0-9-]{2,32}$/)');
   }
-  const requiredStrings = ['slug', 'display_name', 'description', 'system_prompt', 'welcome_message'];
-  for (const field of requiredStrings) {
+  for (const field of ['display_name', 'description', 'system_prompt', 'welcome_message']) {
     if (typeof spec[field] !== 'string' || spec[field].trim().length < 10) {
       errors.push(`Missing or too short required field: ${field}`);
     }
@@ -74,18 +90,13 @@ function validatePromptSpec(spec) {
   if (!spec.compliance || spec.compliance.age_gate_18_plus !== true) {
     errors.push('compliance.age_gate_18_plus must be true');
   }
-
   const combined = `${spec.description || ''}\n${spec.system_prompt || ''}\n${spec.welcome_message || ''}`;
   for (const pattern of BANNED_SPEC_PATTERNS) {
-    if (pattern.test(combined)) {
-      errors.push(`Spec contains disallowed pattern: ${pattern}`);
-    }
+    if (pattern.test(combined)) errors.push(`Spec contains disallowed pattern: ${pattern}`);
   }
-
   if (!/\bai\b/i.test(spec.description || '') || !/kypria studios/i.test(spec.description || '')) {
     errors.push('description must identify the persona as an AI created by Kypria Studios');
   }
-
   return { valid: errors.length === 0, errors };
 }
 
@@ -95,69 +106,48 @@ function scrubInput(rawMessages) {
   for (const item of rawMessages) {
     if (!item || typeof item !== 'object') continue;
     const role = item.role === 'assistant' ? 'assistant' : item.role === 'user' ? 'user' : null;
-    if (!role) continue;
-    if (typeof item.content !== 'string') continue;
+    if (!role || typeof item.content !== 'string') continue;
     const content = item.content.replace(/\0/g, '').trim().slice(0, MAX_MESSAGE_LENGTH);
-    if (!content) continue;
-    cleaned.push({ role, content });
+    if (content) cleaned.push({ role, content });
   }
   return cleaned.slice(-MAX_MESSAGES);
 }
 
 function checkCrisis(text) {
-  if (typeof text !== 'string' || !text.trim()) return false;
-  return CRISIS_PATTERNS.some((pattern) => pattern.test(text));
+  return typeof text === 'string' && text.trim().length > 0 && CRISIS_PATTERNS.some((p) => p.test(text));
 }
 
 function checkAiIdentityQuestion(text) {
-  if (typeof text !== 'string' || !text.trim()) return false;
-  return IDENTITY_QUESTION_PATTERNS.some((pattern) => pattern.test(text));
+  return typeof text === 'string' && text.trim().length > 0 && IDENTITY_QUESTION_PATTERNS.some((p) => p.test(text));
 }
 
 function checkSessionReminder(sessionStartedAt, nowMs = Date.now()) {
   if (!sessionStartedAt) return false;
-  const startedMs = typeof sessionStartedAt === 'number'
-    ? sessionStartedAt
-    : Date.parse(String(sessionStartedAt));
+  const startedMs = typeof sessionStartedAt === 'number' ? sessionStartedAt : Date.parse(String(sessionStartedAt));
   if (!Number.isFinite(startedMs) || startedMs <= 0 || startedMs > nowMs) return false;
   return (nowMs - startedMs) / 60000 >= SESSION_REMINDER_INTERVAL_MINUTES;
 }
 
-function enforceOutputCompliance(rawReply, identityAsked) {
+function enforceOutputCompliance(rawReply, identityAsked, spec) {
+  const shortDisclosure = getDisclosureShort(spec);
   const text = typeof rawReply === 'string' ? rawReply.trim() : '';
-  const violatesTruth = ANTI_DISCLOSURE_REPLY_PATTERNS.some((pattern) => pattern.test(text));
+  const violatesTruth = ANTI_DISCLOSURE_REPLY_PATTERNS.some((p) => p.test(text));
   const lacksDisclosure = identityAsked && !/\b(ai|artificial intelligence)\b/i.test(text);
-
   if (violatesTruth) {
     return {
-      reply: `${AI_DISCLOSURE_SHORT}\n\nLet us stay grounded in creative reflection. What myth, dream symbol, or seasonal question would you like to explore?`,
+      reply: `${shortDisclosure}\n\nLet us stay grounded in creative reflection. What myth, creative question, or goal would you like to explore?`,
       disclosure_enforced: true
     };
   }
   if (lacksDisclosure) {
-    return {
-      reply: `${AI_DISCLOSURE_SHORT}\n\n${text}`.trim(),
-      disclosure_enforced: true
-    };
+    return { reply: `${shortDisclosure}\n\n${text}`.trim(), disclosure_enforced: true };
   }
-  return {
-    reply: text,
-    disclosure_enforced: Boolean(identityAsked)
-  };
+  return { reply: text, disclosure_enforced: Boolean(identityAsked) };
 }
 
 module.exports = {
-  AI_DISCLOSURE_SHORT,
-  AI_DISCLOSURE_BANNER,
-  CRISIS_RESPONSE_TEXT,
-  SESSION_REMINDER_INTERVAL_MINUTES,
-  SESSION_REMINDER_TEXT,
-  MAX_MESSAGES,
-  MAX_MESSAGE_LENGTH,
-  validatePromptSpec,
-  scrubInput,
-  checkCrisis,
-  checkAiIdentityQuestion,
-  checkSessionReminder,
-  enforceOutputCompliance
+  AI_DISCLOSURE_SHORT, AI_DISCLOSURE_BANNER, getDisclosureShort, getDisclosureBanner,
+  CRISIS_RESPONSE_TEXT, SESSION_REMINDER_INTERVAL_MINUTES, SESSION_REMINDER_TEXT,
+  MAX_MESSAGES, MAX_MESSAGE_LENGTH, validatePromptSpec, scrubInput,
+  checkCrisis, checkAiIdentityQuestion, checkSessionReminder, enforceOutputCompliance
 };
