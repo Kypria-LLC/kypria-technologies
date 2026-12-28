@@ -18,9 +18,28 @@ const {
 } = require('../shared/oracle-guard');
 
 const MAX_BODY_BYTES = 32768;
-const REQUEST_TIMEOUT_MS = 15000;
+const REQUEST_TIMEOUT_MS = 25000;
 const RATE_WINDOW_MS = 60000;
 const DEFAULT_RATE_LIMIT = 20;
+const DEFAULT_MAX_TOKENS = 2048;
+const MIN_MAX_TOKENS = 256;
+const MAX_MAX_TOKENS = 4096;
+const ANTHROPIC_LEGACY_VERSION = '2023-06-01';
+const ANTHROPIC_EFFORT_VERSION = '2026-10-21';
+const VALID_ANTHROPIC_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
+const VALID_OPENAI_EFFORTS = new Set(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
+
+function isAnthropicEffortModel(model) {
+  return /^claude-(opus-5|sonnet-5|haiku-5|fable-5|mythos-5|opus-4-6)/i.test(model || '');
+}
+
+function isOpenAIReasoningModel(model) {
+  return /^(gpt-[56]|o[134])/i.test(model || '');
+}
+
+function supportsOpenAINoneEffort(model) {
+  return /^gpt-(6\.1-terra|6-sol|6-luna)\b/i.test(model || '');
+}
 
 const ALLOWED_ORIGINS = new Set([
   'https://kypriatechnologies.org',
@@ -105,10 +124,30 @@ function getProviderConfig(env) {
       : (env.OPENAI_API_KEY || '').trim());
   const model = (env.ORACLE_MODEL || '').trim();
   const apiBase = (env.ORACLE_API_BASE || '').trim();
+  const parsedMaxTokens = Number.parseInt(env.ORACLE_MAX_TOKENS || '', 10);
+  const maxTokens = Number.isFinite(parsedMaxTokens)
+    ? Math.min(MAX_MAX_TOKENS, Math.max(MIN_MAX_TOKENS, parsedMaxTokens))
+    : DEFAULT_MAX_TOKENS;
+  const rawEffort = (env.ORACLE_EFFORT || '').trim().toLowerCase();
+  const effort = VALID_ANTHROPIC_EFFORTS.has(rawEffort) ? rawEffort : 'low';
+  const rawReasoningEffort = (env.ORACLE_REASONING_EFFORT || '').trim().toLowerCase();
+  const reasoningEffort = VALID_OPENAI_EFFORTS.has(rawReasoningEffort)
+    ? rawReasoningEffort
+    : (isOpenAIReasoningModel(model) ? (supportsOpenAINoneEffort(model) ? 'none' : 'low') : '');
   const missing = [];
   if (!apiKey) missing.push('ORACLE_API_KEY');
   if (!model) missing.push('ORACLE_MODEL');
-  return { provider, apiKey, model, apiBase, configured: missing.length === 0, missing };
+  return {
+    provider,
+    apiKey,
+    model,
+    apiBase,
+    maxTokens,
+    effort,
+    reasoningEffort,
+    configured: missing.length === 0,
+    missing
+  };
 }
 async function callUpstreamProvider({ config, systemPrompt, messages, fetchImpl }) {
   const controller = new AbortController();
@@ -116,14 +155,24 @@ async function callUpstreamProvider({ config, systemPrompt, messages, fetchImpl 
   try {
     if (config.provider === 'anthropic') {
       const endpoint = config.apiBase || 'https://api.anthropic.com/v1/messages';
+      const useEffort = isAnthropicEffortModel(config.model);
+      const bodyPayload = {
+        model: config.model,
+        max_tokens: config.maxTokens,
+        system: systemPrompt,
+        messages
+      };
+      if (useEffort) {
+        bodyPayload.output_config = { effort: config.effort };
+      }
       const resp = await fetchImpl(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'x-api-key': config.apiKey,
-          'anthropic-version': '2023-06-01'
+          'anthropic-version': useEffort ? ANTHROPIC_EFFORT_VERSION : ANTHROPIC_LEGACY_VERSION
         },
-        body: JSON.stringify({ model: config.model, max_tokens: 512, system: systemPrompt, messages }),
+        body: JSON.stringify(bodyPayload),
         signal: controller.signal
       });
       if (!resp.ok) { const e = new Error('upstream_http_error'); e.status = resp.status; throw e; }
@@ -134,15 +183,24 @@ async function callUpstreamProvider({ config, systemPrompt, messages, fetchImpl 
       return text;
     }
     const endpoint = config.apiBase || 'https://api.openai.com/v1/chat/completions';
+    const isReasoning = isOpenAIReasoningModel(config.model);
+    const bodyPayload = {
+      model: config.model,
+      max_completion_tokens: config.maxTokens,
+      messages: [{ role: 'system', content: systemPrompt }, ...messages]
+    };
+    if (isReasoning) {
+      bodyPayload.reasoning_effort = config.reasoningEffort;
+      if (config.reasoningEffort === 'none') {
+        bodyPayload.temperature = 0.75;
+      }
+    } else {
+      bodyPayload.temperature = 0.75;
+    }
     const resp = await fetchImpl(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${config.apiKey}` },
-      body: JSON.stringify({
-        model: config.model,
-        max_tokens: 512,
-        temperature: 0.75,
-        messages: [{ role: 'system', content: systemPrompt }, ...messages]
-      }),
+      body: JSON.stringify(bodyPayload),
       signal: controller.signal
     });
     if (!resp.ok) { const e = new Error('upstream_http_error'); e.status = resp.status; throw e; }
@@ -189,6 +247,9 @@ function createHandler(deps = {}) {
           configured: config.configured,
           provider: config.provider,
           model_configured: Boolean(config.model),
+          model: config.model || null,
+          max_tokens: config.maxTokens,
+          effort: config.provider === 'anthropic' ? (isAnthropicEffortModel(config.model) ? config.effort : null) : (config.reasoningEffort || null),
           setup_required: config.missing,
           age_gate_required: true,
           reminder_interval_minutes: SESSION_REMINDER_INTERVAL_MINUTES,
