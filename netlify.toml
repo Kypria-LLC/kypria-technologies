@@ -68,6 +68,10 @@ functions = "netlify/functions"
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+
+[functions."oracle-chat"]
+  included_files = ["docs/divine-trinity/personas/lifesphere.json"]
+
     # Image optimization plugin
 [[plugins]]
 package = "netlify-plugin-image-optim"

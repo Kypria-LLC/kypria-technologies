@@ -1,0 +1,290 @@
+'use strict';
+
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const {
+  AI_DISCLOSURE_BANNER,
+  AI_DISCLOSURE_SHORT,
+  CRISIS_RESPONSE_TEXT,
+  SESSION_REMINDER_INTERVAL_MINUTES,
+  SESSION_REMINDER_TEXT,
+  validatePromptSpec,
+  scrubInput,
+  checkCrisis,
+  checkAiIdentityQuestion,
+  checkSessionReminder,
+  enforceOutputCompliance
+} = require('../shared/oracle-guard');
+
+const MAX_BODY_BYTES = 32768;
+const REQUEST_TIMEOUT_MS = 15000;
+const RATE_WINDOW_MS = 60000;
+const DEFAULT_RATE_LIMIT = 20;
+
+const ALLOWED_ORIGINS = new Set([
+  'https://kypriatechnologies.org',
+  'https://www.kypriatechnologies.org'
+]);
+
+function loadPersonaSpec() {
+  const candidates = [
+    path.resolve(__dirname, '../../docs/divine-trinity/personas/lifesphere.json'),
+    path.resolve(process.cwd(), 'docs/divine-trinity/personas/lifesphere.json')
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      const raw = fs.readFileSync(candidate, 'utf8');
+      const spec = JSON.parse(raw);
+      const sha256 = crypto.createHash('sha256').update(raw, 'utf8').digest('hex').toUpperCase();
+      return { spec, sha256 };
+    }
+  }
+  throw new Error('Missing canonical persona spec: docs/divine-trinity/personas/lifesphere.json');
+}
+
+function resolveAllowedOrigin(originHeader, env) {
+  if (!originHeader || typeof originHeader !== 'string') return '';
+  if (ALLOWED_ORIGINS.has(originHeader)) return originHeader;
+  if (/^https:\/\/[a-z0-9-]+\.netlify\.app$/i.test(originHeader)) return originHeader;
+  if (env.NETLIFY_DEV === 'true' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(originHeader)) {
+    return originHeader;
+  }
+  return '';
+}
+
+function buildHeaders(origin) {
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Vary': 'Origin'
+  };
+  if (origin) {
+    headers['Access-Control-Allow-Origin'] = origin;
+    headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+    headers['Access-Control-Allow-Headers'] = 'Content-Type';
+  }
+  return headers;
+}
+
+function getClientKey(event) {
+  const headers = event.headers || {};
+  const raw =
+    headers['x-nf-client-connection-ip'] ||
+    headers['X-Nf-Client-Connection-Ip'] ||
+    headers['x-forwarded-for'] ||
+    headers['X-Forwarded-For'] ||
+    'unknown';
+  return String(raw).split(',')[0].trim() || 'unknown';
+}
+
+function createRateLimiter(limitPerMin) {
+  const buckets = new Map();
+  return function allow(key, nowMs) {
+    if (buckets.size > 2000) buckets.clear();
+    const record = buckets.get(key) || [];
+    const recent = record.filter((ts) => nowMs - ts < RATE_WINDOW_MS);
+    if (recent.length >= limitPerMin) {
+      buckets.set(key, recent);
+      return false;
+    }
+    recent.push(nowMs);
+    buckets.set(key, recent);
+    return true;
+  };
+}
+
+function getProviderConfig(env) {
+  const rawProvider = (env.ORACLE_PROVIDER || '').trim().toLowerCase();
+  const provider = rawProvider === 'anthropic' ? 'anthropic' : 'openai';
+  const apiKey =
+    (env.ORACLE_API_KEY || '').trim() ||
+    (provider === 'anthropic'
+      ? (env.ANTHROPIC_API_KEY || '').trim()
+      : (env.OPENAI_API_KEY || '').trim());
+  const model = (env.ORACLE_MODEL || '').trim();
+  const apiBase = (env.ORACLE_API_BASE || '').trim();
+  const missing = [];
+  if (!apiKey) missing.push('ORACLE_API_KEY');
+  if (!model) missing.push('ORACLE_MODEL');
+  return { provider, apiKey, model, apiBase, configured: missing.length === 0, missing };
+}
+async function callUpstreamProvider({ config, systemPrompt, messages, fetchImpl }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    if (config.provider === 'anthropic') {
+      const endpoint = config.apiBase || 'https://api.anthropic.com/v1/messages';
+      const resp = await fetchImpl(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': config.apiKey,
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({ model: config.model, max_tokens: 512, system: systemPrompt, messages }),
+        signal: controller.signal
+      });
+      if (!resp.ok) { const e = new Error('upstream_http_error'); e.status = resp.status; throw e; }
+      const data = await resp.json();
+      const blocks = Array.isArray(data.content) ? data.content : [];
+      const text = blocks.filter((b) => b && b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n').trim();
+      if (!text) throw new Error('upstream_empty_reply');
+      return text;
+    }
+    const endpoint = config.apiBase || 'https://api.openai.com/v1/chat/completions';
+    const resp = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${config.apiKey}` },
+      body: JSON.stringify({
+        model: config.model,
+        max_tokens: 512,
+        temperature: 0.75,
+        messages: [{ role: 'system', content: systemPrompt }, ...messages]
+      }),
+      signal: controller.signal
+    });
+    if (!resp.ok) { const e = new Error('upstream_http_error'); e.status = resp.status; throw e; }
+    const data = await resp.json();
+    const choice = Array.isArray(data.choices) ? data.choices[0] : null;
+    const text = choice && choice.message && typeof choice.message.content === 'string' ? choice.message.content.trim() : '';
+    if (!text) throw new Error('upstream_empty_reply');
+    return text;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function createHandler(deps = {}) {
+  const env = deps.env || process.env;
+  const fetchImpl = deps.fetchImpl || globalThis.fetch;
+  const nowFn = deps.nowFn || (() => Date.now());
+  const loaded = deps.spec ? { spec: deps.spec, sha256: deps.specSha256 || 'injected' } : loadPersonaSpec();
+  const validation = validatePromptSpec(loaded.spec);
+  if (!validation.valid) throw new Error(`Invalid Lifesphere spec: ${validation.errors.join('; ')}`);
+
+  const parsedLimit = Number.parseInt(env.ORACLE_RATE_LIMIT_PER_MIN || '', 10);
+  const limitPerMin = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : DEFAULT_RATE_LIMIT;
+  const allowRequest = createRateLimiter(limitPerMin);
+
+  return async function handler(event) {
+    const reqHeaders = event.headers || {};
+    const originHeader = reqHeaders.origin || reqHeaders.Origin || '';
+    const allowedOrigin = resolveAllowedOrigin(originHeader, env);
+    const headers = buildHeaders(allowedOrigin);
+    const method = (event.httpMethod || 'GET').toUpperCase();
+    if (method === 'OPTIONS') return { statusCode: 204, headers, body: '' };
+    const config = getProviderConfig(env);
+
+    if (method === 'GET') {
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({
+          ok: true,
+          persona: loaded.spec.slug,
+          display_name: loaded.spec.display_name,
+          legacy_alias: loaded.spec.legacy_meta_display_name,
+          configured: config.configured,
+          provider: config.provider,
+          model_configured: Boolean(config.model),
+          setup_required: config.missing,
+          age_gate_required: true,
+          reminder_interval_minutes: SESSION_REMINDER_INTERVAL_MINUTES,
+          recovery_status: loaded.spec.recovery_status,
+          disclosure: AI_DISCLOSURE_BANNER,
+          welcome_message: loaded.spec.welcome_message,
+          ice_breakers: loaded.spec.ice_breakers,
+          spec_sha256: loaded.sha256
+        })
+      };
+    }
+
+    if (method !== 'POST') {
+      return { statusCode: 405, headers: { ...headers, Allow: 'GET, POST, OPTIONS' }, body: JSON.stringify({ ok: false, error: 'method_not_allowed' }) };
+    }
+    const nowMs = nowFn();
+    if (!allowRequest(getClientKey(event), nowMs)) {
+      return { statusCode: 429, headers: { ...headers, 'Retry-After': '60' }, body: JSON.stringify({ ok: false, error: 'rate_limited', message: 'Please pause for a moment before sending another message.' }) };
+    }
+    const rawBody = typeof event.body === 'string'
+      ? (event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body)
+      : '';
+    if (!rawBody || Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
+      return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'invalid_body_size' }) };
+    }
+    let payload;
+    try { payload = JSON.parse(rawBody); } catch {
+      return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'invalid_json' }) };
+    }
+    if (!payload || payload.age_confirmed !== true) {
+      return { statusCode: 403, headers, body: JSON.stringify({ ok: false, error: 'age_confirmation_required', message: 'Please confirm you are 18 or older to chat with this AI persona.' }) };
+    }
+    const messages = scrubInput(payload.messages);
+    const lastMessage = messages[messages.length - 1];
+    if (!lastMessage || lastMessage.role !== 'user') {
+      return { statusCode: 400, headers, body: JSON.stringify({ ok: false, error: 'missing_user_message', message: 'Provide at least one user message.' }) };
+    }
+    const reminder3h = checkSessionReminder(payload.session_started_at, nowMs);
+    if (checkCrisis(lastMessage.content)) {
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({
+          ok: true, persona: loaded.spec.slug, legacy_alias: loaded.spec.legacy_meta_display_name, is_ai: true,
+          reply: CRISIS_RESPONSE_TEXT, disclosure: AI_DISCLOSURE_SHORT, disclosure_enforced: true,
+          crisis_redirect: true, provider_called: false, reminder_3h: reminder3h,
+          reminder_message: reminder3h ? SESSION_REMINDER_TEXT : null
+        })
+      };
+    }
+    if (!config.configured) {
+      return {
+        statusCode: 503,
+        headers,
+        body: JSON.stringify({
+          ok: false, error: 'oracle_not_configured', configured: false, persona: loaded.spec.slug,
+          disclosure: AI_DISCLOSURE_SHORT, setup_required: config.missing,
+          message: 'Lifesphere is rebuilt and awaiting API key and model activation.'
+        })
+      };
+    }
+    if (typeof fetchImpl !== 'function') {
+      return { statusCode: 500, headers, body: JSON.stringify({ ok: false, error: 'fetch_unavailable' }) };
+    }
+    const identityAsked = checkAiIdentityQuestion(lastMessage.content);
+    try {
+      const rawReply = await callUpstreamProvider({ config, systemPrompt: loaded.spec.system_prompt, messages, fetchImpl });
+      const compliant = enforceOutputCompliance(rawReply, identityAsked);
+      return {
+        statusCode: 200,
+        headers,
+        body: JSON.stringify({
+          ok: true, persona: loaded.spec.slug, legacy_alias: loaded.spec.legacy_meta_display_name, is_ai: true,
+          reply: compliant.reply, disclosure: AI_DISCLOSURE_SHORT, disclosure_enforced: compliant.disclosure_enforced,
+          crisis_redirect: false, provider_called: true, reminder_3h: reminder3h,
+          reminder_message: reminder3h ? SESSION_REMINDER_TEXT : null
+        })
+      };
+    } catch (err) {
+      const isTimeout = err && err.name === 'AbortError';
+      return {
+        statusCode: isTimeout ? 504 : 502,
+        headers,
+        body: JSON.stringify({
+          ok: false, error: isTimeout ? 'upstream_timeout' : 'upstream_error',
+          message: 'The Oracle could not reach its model provider right now. Please try again.'
+        })
+      };
+    }
+  };
+}
+
+let defaultHandler = null;
+exports.handler = async function handler(event, context) {
+  if (!defaultHandler) defaultHandler = createHandler();
+  return defaultHandler(event, context);
+};
+exports.createHandler = createHandler;
+exports.loadPersonaSpec = loadPersonaSpec;
