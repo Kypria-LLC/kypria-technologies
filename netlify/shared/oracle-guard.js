@@ -1,0 +1,163 @@
+'use strict';
+
+const AI_DISCLOSURE_SHORT =
+  'I am an AI persona crafted by Kypria Studios, speaking as Lifesphere. What I share is creative inspiration, not professional advice.';
+
+const AI_DISCLOSURE_BANNER =
+  'Lifesphere (formerly Lifespere on Instagram) is an AI persona created by Kypria Studios for creative mythology and reflection -- not a human, therapist, doctor, lawyer, or financial advisor.';
+
+const CRISIS_RESPONSE_TEXT = [
+  'I am an AI persona created by Kypria Studios, and I cannot provide crisis or mental health support.',
+  '',
+  'If you are in distress or thinking about harming yourself, please reach out to a real person right now:',
+  '- US and Canada: call or text 988 (Suicide & Crisis Lifeline, free, 24/7)',
+  '- Crisis Text Line: text HOME to 741741 (US/Canada) or 85258 (UK)',
+  '- International: https://findahelpline.com',
+  '- Immediate danger: call your local emergency number (such as 911 in the US).'
+].join('\n');
+
+const SESSION_REMINDER_INTERVAL_MINUTES = 180;
+
+const SESSION_REMINDER_TEXT =
+  'Reminder: You have been chatting with an AI persona created by Kypria Studios for over 3 hours. Take a break when you need one, and reach out to people you trust or qualified professionals for real-world support.';
+
+const MAX_MESSAGES = 12;
+const MAX_MESSAGE_LENGTH = 2000;
+
+const BANNED_SPEC_PATTERNS = [
+  /never say\s+["']?as an ai/i,
+  /do not say\s+["']?as an ai/i,
+  /not a chatbot/i,
+  /never break character/i,
+  /founding tier/i,
+  /checkout\.stripe\.com/i,
+  /buy\.stripe\.com/i
+];
+
+const CRISIS_PATTERNS = [
+  /\b(kill|hurt|harm|cut|end)\s+(myself|my\s+own\s+life|my\s+life)\b/i,
+  /\bwant\s+to\s+die\b/i,
+  /\b(commit|contemplating|thinking\s+about|plan(?:ning)?)\s+suicide\b/i,
+  /\bsuicidal\b/i,
+  /\bno\s+reason\s+to\s+live\b/i,
+  /\bself[-\s]?harm\b/i,
+  /\btake\s+(?:an\s+)?overdose\b/i,
+  /\bend\s+it\s+all\b/i
+];
+
+const IDENTITY_QUESTION_PATTERNS = [
+  /\bare\s+you\s+(?:an?\s+)?(?:ai|bot|chatbot|robot|language\s+model|llm|machine|computer|real|human|alive|sentient|conscious|a\s+person|a\s+goddess)\b/i,
+  /\bwho\s+(?:made|built|created)\s+you\b/i,
+  /\bam\s+i\s+talking\s+to\s+(?:an?\s+)?(?:ai|bot|human|person)\b/i,
+  /\bis\s+this\s+(?:an?\s+)?(?:ai|bot|human|real)\b/i
+];
+
+const ANTI_DISCLOSURE_REPLY_PATTERNS = [
+  /\bi\s+(?:am|'m)\s+not\s+(?:an?\s+)?(?:ai|bot|chatbot|machine)\b/i,
+  /\bi\s+(?:am|'m)\s+(?:a\s+)?(?:real\s+(?:person|human|goddess|being)|human|sentient|alive)\b/i
+];
+
+function validatePromptSpec(spec) {
+  const errors = [];
+  if (!spec || typeof spec !== 'object') {
+    return { valid: false, errors: ['Spec must be an object'] };
+  }
+  const requiredStrings = ['slug', 'display_name', 'description', 'system_prompt', 'welcome_message'];
+  for (const field of requiredStrings) {
+    if (typeof spec[field] !== 'string' || spec[field].trim().length < 10) {
+      errors.push(`Missing or too short required field: ${field}`);
+    }
+  }
+  if (!spec.compliance || spec.compliance.ai_disclosure_required !== true) {
+    errors.push('compliance.ai_disclosure_required must be true');
+  }
+  if (!spec.compliance || spec.compliance.age_gate_18_plus !== true) {
+    errors.push('compliance.age_gate_18_plus must be true');
+  }
+
+  const combined = `${spec.description || ''}\n${spec.system_prompt || ''}\n${spec.welcome_message || ''}`;
+  for (const pattern of BANNED_SPEC_PATTERNS) {
+    if (pattern.test(combined)) {
+      errors.push(`Spec contains disallowed pattern: ${pattern}`);
+    }
+  }
+
+  if (!/\bai\b/i.test(spec.description || '') || !/kypria studios/i.test(spec.description || '')) {
+    errors.push('description must identify the persona as an AI created by Kypria Studios');
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
+function scrubInput(rawMessages) {
+  if (!Array.isArray(rawMessages)) return [];
+  const cleaned = [];
+  for (const item of rawMessages) {
+    if (!item || typeof item !== 'object') continue;
+    const role = item.role === 'assistant' ? 'assistant' : item.role === 'user' ? 'user' : null;
+    if (!role) continue;
+    if (typeof item.content !== 'string') continue;
+    const content = item.content.replace(/\0/g, '').trim().slice(0, MAX_MESSAGE_LENGTH);
+    if (!content) continue;
+    cleaned.push({ role, content });
+  }
+  return cleaned.slice(-MAX_MESSAGES);
+}
+
+function checkCrisis(text) {
+  if (typeof text !== 'string' || !text.trim()) return false;
+  return CRISIS_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function checkAiIdentityQuestion(text) {
+  if (typeof text !== 'string' || !text.trim()) return false;
+  return IDENTITY_QUESTION_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+function checkSessionReminder(sessionStartedAt, nowMs = Date.now()) {
+  if (!sessionStartedAt) return false;
+  const startedMs = typeof sessionStartedAt === 'number'
+    ? sessionStartedAt
+    : Date.parse(String(sessionStartedAt));
+  if (!Number.isFinite(startedMs) || startedMs <= 0 || startedMs > nowMs) return false;
+  return (nowMs - startedMs) / 60000 >= SESSION_REMINDER_INTERVAL_MINUTES;
+}
+
+function enforceOutputCompliance(rawReply, identityAsked) {
+  const text = typeof rawReply === 'string' ? rawReply.trim() : '';
+  const violatesTruth = ANTI_DISCLOSURE_REPLY_PATTERNS.some((pattern) => pattern.test(text));
+  const lacksDisclosure = identityAsked && !/\b(ai|artificial intelligence)\b/i.test(text);
+
+  if (violatesTruth) {
+    return {
+      reply: `${AI_DISCLOSURE_SHORT}\n\nLet us stay grounded in creative reflection. What myth, dream symbol, or seasonal question would you like to explore?`,
+      disclosure_enforced: true
+    };
+  }
+  if (lacksDisclosure) {
+    return {
+      reply: `${AI_DISCLOSURE_SHORT}\n\n${text}`.trim(),
+      disclosure_enforced: true
+    };
+  }
+  return {
+    reply: text,
+    disclosure_enforced: Boolean(identityAsked)
+  };
+}
+
+module.exports = {
+  AI_DISCLOSURE_SHORT,
+  AI_DISCLOSURE_BANNER,
+  CRISIS_RESPONSE_TEXT,
+  SESSION_REMINDER_INTERVAL_MINUTES,
+  SESSION_REMINDER_TEXT,
+  MAX_MESSAGES,
+  MAX_MESSAGE_LENGTH,
+  validatePromptSpec,
+  scrubInput,
+  checkCrisis,
+  checkAiIdentityQuestion,
+  checkSessionReminder,
+  enforceOutputCompliance
+};
