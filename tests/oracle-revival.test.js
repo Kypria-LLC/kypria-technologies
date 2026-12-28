@@ -126,11 +126,84 @@ test('POST works with mocked OpenAI-compatible provider and forces AI disclosure
   assert.equal(res.statusCode, 200);
   assert.equal(capturedUrl, 'https://example.invalid/v1/chat/completions');
   assert.equal(capturedBody.model, 'mock-model');
+  assert.equal(capturedBody.max_completion_tokens, 2048);
+  assert.equal(capturedBody.max_tokens, undefined);
+  assert.equal(capturedBody.temperature, 0.75);
+  assert.equal(capturedBody.reasoning_effort, undefined);
   const body = JSON.parse(res.body);
   assert.equal(body.disclosure_enforced, true);
   assert.equal(body.reminder_3h, true);
   assert.match(body.reply, /AI persona crafted by Kypria Studios/);
   assert.doesNotMatch(body.reply, /real goddess/i);
+});
+
+test('POST configures GPT-6.1 Terra with reasoning_effort none and omits temperature on GPT-6.3 Astra', async () => {
+  let terraBody = null;
+  const terraHandler = createHandler({
+    env: { ORACLE_PROVIDER: 'openai', ORACLE_API_KEY: 'sk-test', ORACLE_MODEL: 'gpt-6.1-terra' },
+    fetchImpl: async (_url, init) => {
+      terraBody = JSON.parse(init.body);
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'Still water remembers the plow.' } }] }) };
+    }
+  });
+  const terraRes = await terraHandler({
+    httpMethod: 'POST',
+    headers: {},
+    body: JSON.stringify({ age_confirmed: true, messages: [{ role: 'user', content: 'Speak of harvest' }] })
+  });
+  assert.equal(terraRes.statusCode, 200);
+  assert.equal(terraBody.max_completion_tokens, 2048);
+  assert.equal(terraBody.max_tokens, undefined);
+  assert.equal(terraBody.reasoning_effort, 'none');
+  assert.equal(terraBody.temperature, 0.75);
+
+  let astraBody = null;
+  const astraHandler = createHandler({
+    env: { ORACLE_PROVIDER: 'openai', ORACLE_API_KEY: 'sk-test', ORACLE_MODEL: 'gpt-6.3-astra', ORACLE_MAX_TOKENS: '99999' },
+    fetchImpl: async (_url, init) => {
+      astraBody = JSON.parse(init.body);
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'The hearth keeps quiet counsel.' } }] }) };
+    }
+  });
+  const astraRes = await astraHandler({
+    httpMethod: 'POST',
+    headers: {},
+    body: JSON.stringify({ age_confirmed: true, messages: [{ role: 'user', content: 'Speak of night' }] })
+  });
+  assert.equal(astraRes.statusCode, 200);
+  assert.equal(astraBody.max_completion_tokens, 4096);
+  assert.equal(astraBody.reasoning_effort, 'low');
+  assert.equal('temperature' in astraBody, false);
+});
+
+test('POST configures Claude Sonnet 5.6 with output_config effort and 2026-10-21 API version', async () => {
+  let capturedHeader = '';
+  let capturedBody = null;
+  const handler = createHandler({
+    env: { ORACLE_PROVIDER: 'anthropic', ORACLE_API_KEY: 'sk-ant-test', ORACLE_MODEL: 'claude-sonnet-5-6' },
+    fetchImpl: async (_url, init) => {
+      capturedHeader = init.headers['anthropic-version'];
+      capturedBody = JSON.parse(init.body);
+      return { ok: true, status: 200, json: async () => ({ content: [{ type: 'thinking', thinking: 'Brief voice check.' }, { type: 'text', text: 'Warm bread and steady breath endure.' }] }) };
+    }
+  });
+  const res = await handler({
+    httpMethod: 'POST',
+    headers: {},
+    body: JSON.stringify({ age_confirmed: true, messages: [{ role: 'user', content: 'I feel rushed today' }] })
+  });
+  assert.equal(res.statusCode, 200);
+  assert.equal(capturedHeader, '2026-10-21');
+  assert.equal(capturedBody.max_tokens, 2048);
+  assert.deepEqual(capturedBody.output_config, { effort: 'low' });
+  assert.equal('temperature' in capturedBody, false);
+  assert.match(JSON.parse(res.body).reply, /Warm bread and steady breath/);
+
+  const statusRes = await handler({ httpMethod: 'GET', headers: {} });
+  const statusBody = JSON.parse(statusRes.body);
+  assert.equal(statusBody.model, 'claude-sonnet-5-6');
+  assert.equal(statusBody.effort, 'low');
+  assert.equal(statusBody.max_tokens, 2048);
 });
 
 test('POST works with mocked Anthropic provider', async () => {

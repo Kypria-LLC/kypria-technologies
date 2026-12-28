@@ -26,13 +26,21 @@ flowchart LR
 ## Activation Steps (Netlify)
 
 1. Set environment variables in Netlify Site Configuration -> Environment Variables (never commit values):
-   - `ORACLE_PROVIDER` (`openai` or `anthropic`)
-   - `ORACLE_API_KEY` (`REDACTED`)
-   - `ORACLE_MODEL` (explicit active model ID)
+   - `ORACLE_PROVIDER` (`anthropic` recommended; `openai` supported)
+   - `ORACLE_API_KEY` (`REDACTED`, mark **Contains secret values** in Netlify)
+   - `ORACLE_MODEL` (recommended primary: `claude-sonnet-5-6`; OpenAI runner-up: `gpt-6.1-terra`; avoid retiring `gpt-4o`/`gpt-4.1` families shutting down `2027-01-14`)
+   - `ORACLE_EFFORT` (Anthropic Claude 5/5.5/5.6/Opus 4.6: `low` default for interactive latency and cost; accepts `low`/`medium`/`high`/`xhigh`/`max`)
+   - `ORACLE_MAX_TOKENS` (default `2048`, clamped `256`-`4096`; protects against adaptive-thinking token starvation)
+   - Optional: `ORACLE_REASONING_EFFORT` (OpenAI GPT-5/GPT-6/o-series: defaults to `none` on `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna` and `low` on reasoning-only models like `gpt-6.3-astra`; `temperature` is automatically omitted when reasoning effort is not `none`)
    - Optional: `ORACLE_API_BASE` (custom OpenAI-compatible or Anthropic-compatible endpoint)
-   - Optional: `ORACLE_RATE_LIMIT_PER_MIN` (default `20`)
+   - Optional: `ORACLE_RATE_LIMIT_PER_MIN` (default `20`, per-instance in-memory cap)
 2. Deploy after merging to `main`.
-3. Confirm `GET https://kypriatechnologies.org/api/oracle-chat` returns `"configured": true`.
+3. Confirm `GET https://kypriatechnologies.org/api/oracle-chat` returns `"configured": true` along with expected `model`, `effort`, and `max_tokens`.
+
+## Model Compatibility Notes (Verified 2026-12-27)
+
+- **Anthropic Claude 5.5 / 5.6:** adaptive thinking is always on and counts toward `max_tokens`. Setting `max_tokens: 512` risks empty text blocks (`502 upstream_error`), and passing `thinking: { type: "disabled" }` returns `400` on Sonnet 5.6 / Opus 5.6. Use `output_config: { effort: "low" }` with `anthropic-version: 2026-10-21` and `max_tokens >= 2048`.
+- **OpenAI GPT-6 / GPT-5:** `max_tokens` is deprecated in favor of `max_completion_tokens`, and `temperature` returns HTTP `400` unless `reasoning_effort` is `"none"` (supported on `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`; unsupported on `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6-astra`). Legacy `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, and `gpt-4.1-mini` shut down `2027-01-14`.
 
 ## Merging Original Blocks If Export Arrives
 
