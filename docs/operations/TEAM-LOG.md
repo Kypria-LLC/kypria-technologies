@@ -4,6 +4,15 @@ Append-only operating record for cross-thread continuity. Add newest entries at 
 
 ## 2026-12-31
 
+### 2:58 AM EST — Unplanned post kept; Page comment posted; Meta passkey created
+
+- Human decision: keep the unplanned 1:41 AM "Welcome to the Basilica. Sit beside me." post ("That is AI magic"), add the quiz comment, create the passkey, and enhance/deploy. Not deleted; no settings were weakened.
+- Facebook comment posted as Godly Zeus AI at Thu Dec 31, 2026, 2:52 AM EST on content 122134967210893128 (photo 122134967096893128) through Meta Business Suite → post insights → "Comment as Godly Zeus AI". The comment is bilingual (EN then Greek) and closes with the quiz link `https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=fborganic&utm_medium=post&utm_campaign=zeuswelcomeb01` plus "AI-generated visual · Εικόνα με χρήση AI." The link preview renders as "kypriatechnologies.org — Meet Your Mythic Persona" and the decoded href contains the fborganic UTM. The composer submits with Enter; the comment box clears and the comment appears as Author.
+- Instagram: opening `https://www.instagram.com/p/Dhmm3N-ioWq/` showed the same thread as "1 comment from Facebook". No separate native Instagram comment was posted: the local Instagram web session is a follower account (Follow button, not Edit Profile), and MBS Inbox → Instagram comments has no thread for this post because it has no native IG comments. If a native IG comment is wanted later, it must come from the Instagram app logged in as @godlyzeus.ai.
+- Passkey created for Kostadinos Kyprianos (mrspetses@gmail.com) via Accounts Center → Password and security → Passkey → Create passkey. Meta sent an SMS code to +1 ********42; after the owner entered the code and the Mac password on the macOS prompt, the passkey was saved to iCloud Keychain. Passkey list verified: "iCloud Keychain, Created: Dec 31, 2026" alongside the older "Windows Hello, Created: May 17, 2026".
+- Portfolio Security Center after creation still reads "Who's required to turn on Passkeys? Admins only" and "1 out of 2 people need to turn on passkeys before they access this portfolio." Settings → People explains why: business user Godly Zeus (@godlyzeus.ai) shows "Passkey not turned on"; Kostadinos now has one. Requirement left at "Admins only".
+- Docs updated and pushed through a PR; Netlify auto-deploy follows main. Scheduled queue untouched (still the 4 rows: Zeus reels Dec 31 and Lifesphere photos Jan 1).
+
 ### 2:47 AM EST — Security Center and business options tightened; unexpected 1:41 AM post found
 
 - Domain security: added kypriatechnologies.org as the portfolio's trusted website domain (Security Center → Domain security → Add domain → Add → Confirm). Dialog reported "Changes applied"; reopening the card showed "Approved domains: kypriatechnologies.org". Ads pointing at domains not on this list now need admin approval.
