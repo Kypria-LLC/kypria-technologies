@@ -2,7 +2,7 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 5:04 PM EST.
+Last refreshed: Thursday, December 31, 2026, 5:29 PM EST.
 
 ## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
 
@@ -22,7 +22,7 @@ All four rows are Public, organic, $0 ad spend, Boost off, Facebook Story off. P
 - [x] Inbox sweep completed 3:17 AM EST: 27 customized replies sent to waiting Messenger threads (37 inventoried; 10 skipped for skip-list, opt-out, internal, unsupported or Meta messaging block). Yamez Sokolov's immediate 3:16 AM reply about the eight-month delay was answered with an apology and no pitch. Do not resend; details and contact IDs are in TEAM-LOG 3:17 AM EST. If the owner asks for a follow-up, check for new inbound first.
 - [ ] After 7:35 PM ET Thu Dec 31: confirm both Zeus "The Knock" Reels are live on Instagram and Facebook; the quiz link resolves; the AI disclosure is visible in frame and in the caption.
 - [ ] After 6:35 AM ET Fri Jan 1: confirm both Lifesphere photos are live; captions carry `utm_source=igorganic` (Instagram) and `utm_source=fborganic` (Facebook) with `utm_campaign=lifesphereb01`; the card renders with headline and CTA; the quiz URL resolves.
-- [ ] Instagram bio link: still the old `trinityb01` URL. Edit it to https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=igorganic&utm_medium=post&utm_campaign=lifesphereb01 from the Instagram mobile app. Instagram web refuses link edits.
+- [x] Instagram bio link: UPDATED by owner in the Instagram mobile app 2026-12-31 (reported 5:29 PM EST) from the old `trinityb01` URL to `https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=igorganic&utm_medium=bio&utm_campaign=divine_trinity`. Bio uses `utm_medium=bio` + `utm_campaign=divine_trinity` so bio clicks stay separable from `utm_medium=post` batch tags (the earlier `medium=post&campaign=lifesphereb01` suggestion conflated the always-on bio with one post batch and was retired before use). Link verified 200 before the edit.
 - [ ] Supabase `public.leads`: 5 rows at last read, all test, latest 2026-10-24 18:29 UTC. Re-read after the Jan 1 posts to see whether organic traffic produces a first real lead.
 - [x] 2026-12-31 5:04 PM EST — Code & Automation sweep: Oracle Chat 502 RESOLVED. POST /api/oracle-chat with `age_confirmed: true` returns 200 `provider_called: true` for zeus, aphrodite and lifesphere (model claude-sonnet-5-6, anthropic); chat pages 200 and wired. Supabase awake (anon read 200, write-path PGRST204 probe), quiz lead insert wired. Evidence: TEAM-LOG 5:04 PM EST.
 - [ ] Run the production canary after any deploy and at least once daily: `npm run canary` (read-only, 7 checks) or `npm run canary:live` (also one short POST per persona, costs tokens). Exit 1 = something in the public funnel broke. Script: `scripts/site-canary.mjs`.
@@ -39,7 +39,7 @@ Next best build: the Trinity Revelation for a Sunday 9:00 PM ET slot, carrying t
 
 ## 4. Open human steps (owner-only)
 
-- Instagram bio link edit (mobile app only), see section 2.
+- Instagram bio link edit — DONE by owner 2026-12-31 (mobile app): now `utm_source=igorganic&utm_medium=bio&utm_campaign=divine_trinity`, see section 2.
 - Business profile email, see section 5. The Dec 31 confirmation code never arrived (first send ~1:46 AM, one resend ~1:49 AM), so the pending request was removed at 2:26 AM EST. Retry later from Business info → Profile contact info → Add email address; if Meta reports the code sent and nothing arrives within a minute, check Gmail Spam and All Mail before resending.
 - Unplanned published post — RESOLVED, keep it. Owner decision at 2:55 AM EST: keep the Dec 31, 1:41 AM "Welcome to the Basilica. Sit beside me." post ("That is AI magic"). A bilingual Page comment with the quiz link (`utm_source=fborganic`, campaign `zeuswelcomeb01`) was posted Dec 31, 2:52 AM EST and shows on Instagram as "1 comment from Facebook". No native Instagram comment; only post one from the app logged in as @godlyzeus.ai if asked.
 - Passkeys — owner created one at 2:57 AM EST (iCloud Keychain, Dec 31, 2026) on Kostadinos Kyprianos; the older Windows Hello passkey remains. Security Center still reads "Admins only" and "1 out of 2 people need to turn on passkeys" because business user Godly Zeus (@godlyzeus.ai) shows "Passkey not turned on". Requirement left at "Admins only"; say if it should be changed to "No one" to clear the warning.
