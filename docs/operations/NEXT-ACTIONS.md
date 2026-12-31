@@ -2,7 +2,7 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 5:29 PM EST.
+Last refreshed: Thursday, December 31, 2026, 5:35 PM EST.
 
 ## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
 
@@ -25,6 +25,7 @@ All four rows are Public, organic, $0 ad spend, Boost off, Facebook Story off. P
 - [x] Instagram bio link: UPDATED by owner in the Instagram mobile app 2026-12-31 (reported 5:29 PM EST) from the old `trinityb01` URL to `https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=igorganic&utm_medium=bio&utm_campaign=divine_trinity`. Bio uses `utm_medium=bio` + `utm_campaign=divine_trinity` so bio clicks stay separable from `utm_medium=post` batch tags (the earlier `medium=post&campaign=lifesphereb01` suggestion conflated the always-on bio with one post batch and was retired before use). Link verified 200 before the edit.
 - [ ] Supabase `public.leads`: 5 rows at last read, all test, latest 2026-10-24 18:29 UTC. Re-read after the Jan 1 posts to see whether organic traffic produces a first real lead.
 - [x] 2026-12-31 5:04 PM EST — Code & Automation sweep: Oracle Chat 502 RESOLVED. POST /api/oracle-chat with `age_confirmed: true` returns 200 `provider_called: true` for zeus, aphrodite and lifesphere (model claude-sonnet-5-6, anthropic); chat pages 200 and wired. Supabase awake (anon read 200, write-path PGRST204 probe), quiz lead insert wired. Evidence: TEAM-LOG 5:04 PM EST.
+- [x] 2026-12-31 5:30 PM EST — Social inventory + temple CTA patch: Meta Lifetime published (8 rows, none duplicated, drafts empty), Threads @godlyzeus.ai (4 posts, bio links 200), YouTube channel UCnVY09-gtNbfZcggCFz65iQ (Videos 14, Shorts 30 incl. 2 drafts; no Godly Zeus channel exists). Nothing found worth deleting or archiving. Three temple pages now link their Oracle chat and two wrong social handles corrected. Evidence: `docs/operations/SOCIAL-CONTENT-INVENTORY-2026-12-31.md`.
 - [ ] Run the production canary after any deploy and at least once daily: `npm run canary` (read-only, 7 checks) or `npm run canary:live` (also one short POST per persona, costs tokens). Exit 1 = something in the public funnel broke. Script: `scripts/site-canary.mjs`.
 
 ## 3. Content still owed for the 7-post week (Sun Dec 27 – Sat Jan 2)
@@ -43,7 +44,7 @@ Next best build: the Trinity Revelation for a Sunday 9:00 PM ET slot, carrying t
 - Business profile email, see section 5. The Dec 31 confirmation code never arrived (first send ~1:46 AM, one resend ~1:49 AM), so the pending request was removed at 2:26 AM EST. Retry later from Business info → Profile contact info → Add email address; if Meta reports the code sent and nothing arrives within a minute, check Gmail Spam and All Mail before resending.
 - Unplanned published post — RESOLVED, keep it. Owner decision at 2:55 AM EST: keep the Dec 31, 1:41 AM "Welcome to the Basilica. Sit beside me." post ("That is AI magic"). A bilingual Page comment with the quiz link (`utm_source=fborganic`, campaign `zeuswelcomeb01`) was posted Dec 31, 2:52 AM EST and shows on Instagram as "1 comment from Facebook". No native Instagram comment; only post one from the app logged in as @godlyzeus.ai if asked.
 - Passkeys — owner created one at 2:57 AM EST (iCloud Keychain, Dec 31, 2026) on Kostadinos Kyprianos; the older Windows Hello passkey remains. Security Center still reads "Admins only" and "1 out of 2 people need to turn on passkeys" because business user Godly Zeus (@godlyzeus.ai) shows "Passkey not turned on". Requirement left at "Admins only"; say if it should be changed to "No one" to clear the warning.
-- Threads: adding the Threads account needs the owner's login and accepting the Instagram and Threads Terms on behalf of the portfolio. Not done. If @godlyzeus.ai has a Threads account, connect it from Settings → Threads accounts.
+- Threads: @godlyzeus.ai DOES exist as a public Threads profile (verified 2026-12-31, 1 follower, 4 posts from March 2026, bio already carries the quiz link). It is not connected to the portfolio in Settings → Threads accounts, and posting as it needs the owner signed into that Threads account (this machine is signed in as @mrspetses only) plus accepting the Instagram and Threads Terms on behalf of the portfolio. Proof: `docs/operations/SOCIAL-CONTENT-INVENTORY-2026-12-31.md` §2.
 
 ## 5. Meta Business settings — state after the December 31, 2026 audit
 
