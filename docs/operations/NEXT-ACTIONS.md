@@ -2,7 +2,7 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 3:17 AM EST.
+Last refreshed: Thursday, December 31, 2026, 5:04 PM EST.
 
 ## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
 
@@ -24,6 +24,8 @@ All four rows are Public, organic, $0 ad spend, Boost off, Facebook Story off. P
 - [ ] After 6:35 AM ET Fri Jan 1: confirm both Lifesphere photos are live; captions carry `utm_source=igorganic` (Instagram) and `utm_source=fborganic` (Facebook) with `utm_campaign=lifesphereb01`; the card renders with headline and CTA; the quiz URL resolves.
 - [ ] Instagram bio link: still the old `trinityb01` URL. Edit it to https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=igorganic&utm_medium=post&utm_campaign=lifesphereb01 from the Instagram mobile app. Instagram web refuses link edits.
 - [ ] Supabase `public.leads`: 5 rows at last read, all test, latest 2026-10-24 18:29 UTC. Re-read after the Jan 1 posts to see whether organic traffic produces a first real lead.
+- [x] 2026-12-31 5:04 PM EST — Code & Automation sweep: Oracle Chat 502 RESOLVED. POST /api/oracle-chat with `age_confirmed: true` returns 200 `provider_called: true` for zeus, aphrodite and lifesphere (model claude-sonnet-5-6, anthropic); chat pages 200 and wired. Supabase awake (anon read 200, write-path PGRST204 probe), quiz lead insert wired. Evidence: TEAM-LOG 5:04 PM EST.
+- [ ] Run the production canary after any deploy and at least once daily: `npm run canary` (read-only, 7 checks) or `npm run canary:live` (also one short POST per persona, costs tokens). Exit 1 = something in the public funnel broke. Script: `scripts/site-canary.mjs`.
 
 ## 3. Content still owed for the 7-post week (Sun Dec 27 – Sat Jan 2)
 
@@ -60,7 +62,7 @@ Done December 31, 2026 (do not redo):
 Open:
 
 - Business profile email is not set. The Dec 31 attempt to add mrspetses@gmail.com stayed at "Pending confirmation" after two sends with no code delivered; at 2:26 AM EST the pending entry was removed via its dropdown → "Remove email address" and Email reads "None". While no email is set, every Email toggle under Settings → Notifications is disabled and reads "Email ()". The in-app Meta Business Suite toggles are on for Business permissions, Business roles, Business updates and Support; Marketing updates is off. After a future email is confirmed, turn on Email for Business permissions and Business roles.
-- Pixel-to-site reconcile: this portfolio's only pixel is Godly Zeus Web Pixel 1024027273624000 ("Pixel is receiving events"). The site analytics tag and the kypria-deploy skill name Meta Pixel 1236706014984822 (Kypria portfolio 1986097145242511); legacy 750068155374586 is blacklisted for ad use. Confirm which pixel fires on kypriatechnologies.org before any paid work.
+- Pixel-to-site reconcile: this portfolio's only pixel is Godly Zeus Web Pixel 1024027273624000 ("Pixel is receiving events"). The site analytics tag and the kypria-deploy skill name Meta Pixel 1236706014984822 (Kypria portfolio 1986097145242511); legacy 750068155374586 is blacklisted for ad use. Confirm which pixel fires on kypriatechnologies.org before any paid work. Live evidence 2026-12-31 5:04 PM EST: the apex HTML carries only 1024027273624000 (plus GA4 G-ZR3YV47D0X and `KYPRIA_ANALYTICS_v1`); 1236706014984822 and 750068155374586 are absent. Treat 1024027273624000 as the site pixel; the skill/stale docs naming 1236706014984822 still need correcting at their source.
 - Ad accounts: this portfolio owns Godly Zeus Ads 1613993156363506 (Active, PayPal, $0.00 outstanding). Legacy accounts 2049364046010873 and 812929881544066 are not owned here; 2049364046010873 stays off-limits for new spend without approval.
 - Legacy Page "Godly Zeus", ID 809223708930617, is individually owned, blacklisted, and only appears in the portfolio Pages list because the user has partial access. Never use it.
 - Cosmetic leftovers, deliberately untouched: business website field points to https://kypriatechnologies.org/docs/zeus-temple/ instead of the root domain; Primary business location None; ad account creation limit 1; the "WhatsApp needs more information" warning shows under the Verified badge; Setup guide still lists Add a Page, Add an Instagram profile, Invite people and Create an ad account although all four exist. Business details are deliberately not edited so the Apr 12, 2026 verification is not disturbed.

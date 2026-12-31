@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "tailwindcss -i ./css/theme.css -o ./dist/assets.css --watch",
     "build": "tailwindcss -i ./css/theme.css -o ./dist/assets.css --minify && node scripts/copy.js",
+    "canary": "node scripts/site-canary.mjs",
+    "canary:live": "node scripts/site-canary.mjs --live",
     "serve": "python -m http.server 8000 --directory dist"
   },
   "keywords": [
