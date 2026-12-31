@@ -4,6 +4,16 @@ Append-only operating record for cross-thread continuity. Add newest entries at 
 
 ## 2026-12-31
 
+### 5:04 PM EST — Oracle Chat live for all three personas; production canary added
+
+- Oracle Chat 502 is RESOLVED (last recorded broken state: commit b6b52340, 2026-12-28). Live checks this session against https://kypriatechnologies.org: GET /api/oracle-chat returns 200 with `configured: true`, `provider: anthropic`, `model: claude-sonnet-5-6`, `available_personas: [lifesphere, zeus, aphrodite]`. POST with `age_confirmed: true` returns 200 `ok: true`, `provider_called: true`, real reply for zeus (1.6 s), aphrodite (1.9 s) and lifesphere (1.5 s). POST without `age_confirmed: true` returns 403 `age_confirmation_required` (expected gate, not an error).
+- Chat pages live and wired: /docs/divine-trinity/zeus-chat/, /aphrodite-chat/, /lifesphere-chat/ each return 200 and post `{persona, age_confirmed: true, session_started_at, messages}` to `/api/oracle-chat`.
+- Lead capture path healthy: apex 200 (Netlify), quiz page 200, contains the direct anon insert to `baizupiweobjkarchsyc.supabase.co/rest/v1/leads`. Supabase project is awake, not paused: anon read returns 200 `[]` (RLS), and a no-write probe to an unknown column returns 400 PGRST204 (PostgREST + schema cache alive). No row was written; total row count still requires the dashboard or service role.
+- Pixel reconciliation (evidence only): the live apex HTML carries GA4 G-ZR3YV47D0X, marker `KYPRIA_ANALYTICS_v1`, and Meta Pixel 1024027273624000 only. 1024027273624000 is the portfolio's Godly Zeus Web Pixel reported "receiving events" in today's audit. Legacy 750068155374586 and 1236706014984822 do not appear on the live apex.
+- Added `scripts/site-canary.mjs` (zero-dependency Node 20+, npm scripts `canary` and `canary:live`): checks apex title + analytics marker + GA4 + pixel, quiz 200 + lead-capture wiring, Supabase read + write-path PGRST204 probe without writing a row, oracle-chat GET `configured`, the three chat pages (endpoint + age gate), and with `--live` a one-line in-character POST per persona. Exit 1 on any failure.
+- Canary result 2026-12-31 5:03 PM EST: 7/7 read-only checks PASS; 10/10 with `--live` PASS. Existing test suite `node tests/oracle-revival.test.js`: 29/29 pass.
+- Not run: no push to main, no Netlify deploy, no SQL, no Stripe writes, no Meta writes. Script is additive and not deployed by the build.
+
 ### 3:17 AM EST — Messenger inbox sweep: 27 customized replies sent, 10 skipped
 
 - Scope: all waiting inbound threads in Meta Business Suite → All messages (asset 1058205557375892 / business 2061212768049584), read between 3:05 and 3:16 AM EST. 37 thread rows were inventoried by `data-maiba-contact-id`; 27 replies were sent and each verified in-thread (reply text present, composer emptied). All marketing replies stayed within 300 characters, used one quiz-only CTA, no emoji, and no Stripe or Patreon links: `https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=messengerorganic&utm_medium=dm&utm_campaign=divine_trinity`.
