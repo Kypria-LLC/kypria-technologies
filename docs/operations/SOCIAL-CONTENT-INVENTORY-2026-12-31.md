@@ -79,11 +79,36 @@ Near-overlaps left in place (owner call, not deleted):
 1. Temple pages did not link their own Oracle chat. `/docs/zeus-temple/`, `/docs/divine-trinity/aphrodite-temple/` and `/docs/divine-trinity/lifesphere-temple/` had zero `-chat/` links even though the three chat pages are live and the API answers. Fixed: each temple's final CTA now carries "Speak with Zeus / Aphrodite / Lifesphere" pointing to its chat page. The hub `/docs/divine-trinity/` already linked all three and is unchanged.
 2. Wrong social handles on the Aphrodite and Lifesphere temples: `threads.net/@godlyzeus` (unverified handle) and `instagram.com/godlyzeus` (wrong handle). Fixed to `https://www.threads.net/@godlyzeus.ai` and `https://www.instagram.com/godlyzeus.ai/`, matching the Zeus temple and the live Threads profile.
 3. UTM drift in legacy Meta posts: Aug 2026 posts use `utm_source=fb_organic` / `ig_organic` and `*_resurrection` campaigns, Oct 24 uses `facebookorganic`, Dec 30 uses `fborganic` / `igorganic` with `<archetype>b01`. Only the Dec 30 form matches `docs/FUNNEL-CONTRACT.md`; old posts were not edited.
-4. Facebook link on all three temples is `facebook.com/profile.php?id=61579941813007`, which is not the verified Page `1058205557375892`. Left unchanged and flagged; needs the owner to confirm which identity it is before it is swapped.
+4. Facebook link on all three temples was `facebook.com/profile.php?id=61579941813007`, which is not the verified Page `1058205557375892`. Resolved 5:55 PM ET: that ID is the owner's own earlier Page "Godly Zeus (The Proclaimer)" (AI by Kostadinos Kyprianos). Fixed to the verified Page's reachable URL `https://www.facebook.com/profile.php?id=61576793849282` (see section 7).
 
 ## 6. What cannot be done from this machine
 
 - Posting to Threads as `@godlyzeus.ai` (no login in the browser; the portfolio is not linked in Settings → Threads accounts).
-- Creating or renaming a Godly Zeus YouTube channel (one channel per Google account; `@godlyzeus` and `@godlyzeus.ai` are both unavailable).
+- ~~Creating or renaming a Godly Zeus YouTube channel (one channel per Google account; `@godlyzeus` and `@godlyzeus.ai` are both unavailable).~~ Superseded 5:50 PM ET: a new channel `Godly Zeus AI` `@godlyzeusai` `UCYm-q2mGF2nfOpc_bhAGpxg` was created on a new Google Account under the same owner (section 7). `@godlyzeus.ai` was rejected as unavailable.
 - Editing captions of the legacy Meta posts and the uncaptioned Dec 31 post (Meta caps caption edits; not attempted).
 - YouTube Data API playlist and metadata work stayed on the browser path: the connector returned `403 quotaExceeded` earlier in the day.
+
+## 7. Addendum — 5:35–6:00 PM ET, December 31, 2026
+
+### YouTube channel created and published: Godly Zeus AI `@godlyzeusai`
+
+- Channel ID `UCYm-q2mGF2nfOpc_bhAGpxg`, canonical URL https://www.youtube.com/@godlyzeusai (https://www.youtube.com/channel/UCYm-q2mGF2nfOpc_bhAGpxg). Created in YouTube Studio through "Create a channel": name "Godly Zeus AI", handle `@godlyzeusai` (`@godlyzeus.ai` was rejected as unavailable). The new channel sits on its own Google Account under the owner; the Google Account that holds the Lions channel is unchanged.
+- Customization published ("All changes saved"): avatar from `docs/zeus-temple/zeus-hero-square.jpg` (800x800 PNG); description saved; the public page renders the description and all links.
+- Description (as saved): "Godly Zeus AI — mythic AI art and three oracle personas: Zeus, Aphrodite, Lifesphere." followed by the quiz, Temple of Zeus, Instagram and Patreon URLs. Public meta description confirms it.
+- Links published (6): Mythic Persona Quiz https://kypriatechnologies.org/demos/mythic-persona-quiz/ · Temple of Zeus https://kypriatechnologies.org/docs/zeus-temple/ · Instagram https://www.instagram.com/godlyzeus.ai/ · Threads https://www.threads.net/@godlyzeus.ai · Website https://kypriatechnologies.org/ · Patreon https://patreon.com/c/Mrspetses. Each string was grepped in the public channel HTML after publish.
+- No videos uploaded, no banner, email or watermark set. The channel is empty (0 subscribers, 0 videos) at 6:00 PM ET.
+
+### Facebook: identity of `61579941813007` confirmed, links corrected
+
+- `https://www.facebook.com/profile.php?id=61579941813007` is the owner's earlier Page "Godly Zeus (The Proclaimer)" (AI by Kostadinos Kyprianos, 2 followers, 3 posts), not the verified Page. Recommendation: retire it rather than use it — it splits the brand and its Messenger link points to the old inbox `m.me/1454516248845700`. Deletion is irreversible and owner-side (switch to that profile → Settings → Deactivate or delete Page).
+- Verified Page reachable URL: `https://www.facebook.com/profile.php?id=1058205557375892` redirects to `https://www.facebook.com/profile.php?id=61576793849282`, which loads signed-in as "Godly Zeus AI", 16 followers, "Manage Page". `61576793849282` is the Page's new-experience profile ID, not a personal profile.
+- All three temple pages (Zeus, Aphrodite, Lifesphere) now link Facebook to `https://www.facebook.com/profile.php?id=61576793849282`. The three YouTube buttons on `/docs/divine-trinity/` now point to `https://www.youtube.com/@godlyzeusai` instead of the Lions channel `UCnVY09-gtNbfZcggCFz65iQ`.
+
+### Instagram bio link mismatch (owner action)
+
+- At https://www.instagram.com/accounts/edit/ the Website field (desktop shows it read-only) still reads `kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=instagramorganic&utm_medium=bio&utm_campaign=trinityb01`, checked twice. Expected `utm_source=igorganic&utm_medium=bio&utm_campaign=divine_trinity`. The owner re-applies the link in the Instagram mobile app; the desktop editor cannot save it.
+- Bio (141/150) still carries the legacy "The Divine Trinity is" line. Toggles: Show Threads badge on, AI-generated profile on, account suggestions on.
+
+### Threads (owner action)
+
+- @godlyzeus.ai profile is live (section 2) but the portfolio still shows no linked Threads account and the browser session is @mrspetses. To post: sign in to the Threads app as @godlyzeus.ai, then Meta Business Suite → Settings → Threads accounts → Add → accept terms → sign in.

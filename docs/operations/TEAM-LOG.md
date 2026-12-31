@@ -4,6 +4,15 @@ Append-only operating record for cross-thread continuity. Add newest entries at 
 
 ## 2026-12-31
 
+### 6:00 PM EST — Godly Zeus YouTube channel created; Facebook identity resolved; social links corrected
+
+- YouTube: created channel "Godly Zeus AI" `@godlyzeusai`, ID `UCYm-q2mGF2nfOpc_bhAGpxg` (new Google Account under the owner; Lions channel untouched). `@godlyzeus.ai` handle was rejected as unavailable. Customization published at 5:56 PM ET: avatar from `docs/zeus-temple/zeus-hero-square.jpg`, description "Godly Zeus AI — mythic AI art and three oracle personas: Zeus, Aphrodite, Lifesphere." plus the quiz, Temple of Zeus, Instagram and Patreon URLs, and six links (Mythic Persona Quiz, Temple of Zeus, Instagram, Threads, Website, Patreon). Verified in the public page HTML: each link and the description are present. No videos uploaded yet.
+- Facebook identity: the old link `profile.php?id=61579941813007` is the owner's own earlier Page "Godly Zeus (The Proclaimer)" (AI by Kostadinos Kyprianos). Recommendation: retire it (irreversible, owner-side). The verified Page `1058205557375892` redirects to `profile.php?id=61576793849282`, confirmed signed-in as "Godly Zeus AI", 16 followers, Manage Page.
+- Site patch (branch `chore/social-links-fb-youtube`): the three temple pages now link Facebook `https://www.facebook.com/profile.php?id=61576793849282`; the three YouTube links on `/docs/divine-trinity/` now point to `https://www.youtube.com/@godlyzeusai` instead of `UCnVY09-gtNbfZcggCFz65iQ`.
+- Instagram: desktop editor still shows the old bio link `utm_source=instagramorganic…trinityb01` at 5:50 and 5:55 PM ET although the owner reported changing it in the mobile app at 5:29 PM; desktop cannot edit it. Threads: still not linked to the portfolio; posting needs the owner signed in as @godlyzeus.ai.
+- Not done: no content uploaded to the new YouTube channel; no bots/deletions on the Lions channel; old Facebook Page not deleted.
+- Evidence: `docs/operations/SOCIAL-CONTENT-INVENTORY-2026-12-31.md` section 7.
+
 ### 5:35 PM EST — Social inventory across Meta, Threads, YouTube; temple pages wired to the Oracle chats
 
 - Meta Business Suite, Published tab set to Lifetime (Jan 13 – Dec 30, 2026): 8 rows. Four are FB+IG pairs (Aug 27 6:00/6:30 AM, Aug 29 9:00/9:30 PM, Dec 30 9:00/9:30 PM), one crosspost (Dec 31 1:41 AM, no caption), one FB-only (Oct 24 Trinity). Highest reach 25 (Dec 30 FB Aphrodite card), 3 link clicks on Oct 24. Scheduled unchanged (4 rows). Drafts tab empty.
