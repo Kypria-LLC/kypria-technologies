@@ -2,7 +2,7 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 2:26 AM EST.
+Last refreshed: Thursday, December 31, 2026, 2:47 AM EST.
 
 ## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
 
@@ -38,6 +38,9 @@ Next best build: the Trinity Revelation for a Sunday 9:00 PM ET slot, carrying t
 
 - Instagram bio link edit (mobile app only), see section 2.
 - Business profile email, see section 5. The Dec 31 confirmation code never arrived (first send ~1:46 AM, one resend ~1:49 AM), so the pending request was removed at 2:26 AM EST. Retry later from Business info → Profile contact info → Add email address; if Meta reports the code sent and nothing arrives within a minute, check Gmail Spam and All Mail before resending.
+- Decide on the unplanned published post: a captionless "Welcome to the Basilica. Sit beside me." Zeus card went out Dec 31, 1:41 AM EST to the Facebook Page, the Facebook Page story, and Instagram @godlyzeus.ai. It has no link and is outside the queue. Origin is not recorded. Keep it or delete it from MBS Content → Posts & reels.
+- Decide on Passkeys: Security Center shows Passkeys requirement "Admins only" with the note that 1 of 2 people need to turn on passkeys before they access the portfolio. Left unchanged; say if it should be set to "No one" to match the 2FA left off.
+- Threads: adding the Threads account needs the owner's login and accepting the Instagram and Threads Terms on behalf of the portfolio. Not done. If @godlyzeus.ai has a Threads account, connect it from Settings → Threads accounts.
 
 ## 5. Meta Business settings — state after the December 31, 2026 audit
 
@@ -48,6 +51,9 @@ Done December 31, 2026 (do not redo):
 - Primary Page was "None"; set to Godly Zeus AI (1058205557375892). Saved.
 - Owner Kostadinos Kyprianos had Partial access on Instagram @godlyzeus.ai (17841480052164129); upgraded to Full access (Everything). Meta's confirmation noted this also gives access to the connected ad account 2049364046010873's payment method; accepted. Saved.
 - Two-factor authentication requirement left at "No one" by human decision at 1:49 AM EST. Do not change without a fresh instruction.
+- Domain security (Security Center): added kypriatechnologies.org as a trusted website domain. Confirmed "Changes applied" and "Approved domains: kypriatechnologies.org". Ads linking to domains not on the list need admin approval before running. Note: later reloads of Security Center showed a different card layout without the Domain security card, so use the Manage dialog or check again before assuming it is gone.
+- Campaign labels: set to "Show as optional" (people can add labels when creating ad campaigns). Persisted after reload.
+- Meta One: switched off in Business info → Business options, so nobody in the portfolio can buy or manage a Meta One plan or add a payment method through it. Persisted after reload.
 
 Open:
 
@@ -55,7 +61,10 @@ Open:
 - Pixel-to-site reconcile: this portfolio's only pixel is Godly Zeus Web Pixel 1024027273624000 ("Pixel is receiving events"). The site analytics tag and the kypria-deploy skill name Meta Pixel 1236706014984822 (Kypria portfolio 1986097145242511); legacy 750068155374586 is blacklisted for ad use. Confirm which pixel fires on kypriatechnologies.org before any paid work.
 - Ad accounts: this portfolio owns Godly Zeus Ads 1613993156363506 (Active, PayPal, $0.00 outstanding). Legacy accounts 2049364046010873 and 812929881544066 are not owned here; 2049364046010873 stays off-limits for new spend without approval.
 - Legacy Page "Godly Zeus", ID 809223708930617, is individually owned, blacklisted, and only appears in the portfolio Pages list because the user has partial access. Never use it.
-- Cosmetic leftovers, deliberately untouched: business website field points to https://kypriatechnologies.org/docs/zeus-temple/ instead of the root domain; Primary business location None; ad account creation limit 1; the "WhatsApp needs more information" warning shows under the Verified badge; Setup guide still lists Add a Page, Add an Instagram profile, Invite people and Create an ad account although all four exist.
+- Cosmetic leftovers, deliberately untouched: business website field points to https://kypriatechnologies.org/docs/zeus-temple/ instead of the root domain; Primary business location None; ad account creation limit 1; the "WhatsApp needs more information" warning shows under the Verified badge; Setup guide still lists Add a Page, Add an Instagram profile, Invite people and Create an ad account although all four exist. Business details are deliberately not edited so the Apr 12, 2026 verification is not disturbed.
+- Left off on purpose: Peer Approval and Ad account security approval rules (single-operator portfolio; approval rules would block the only admin). Access recommendations and Pages and notifications stay on.
+- Passkeys: Security Center reads "Who's required to turn on Passkeys? Admins only" with "1 out of 2 people need to turn on passkeys before they access this portfolio." Not changed; see section 4.
+- Security Center layout varied between loads (two different card sets). If a card is missing, reload before concluding a setting was lost.
 
 ## 6. Meta Business Suite how-to (verified December 31, 2026, so the mechanics are not rediscovered)
 
