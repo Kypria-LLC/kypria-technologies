@@ -4,6 +4,17 @@ Append-only operating record for cross-thread continuity. Add newest entries at 
 
 ## 2026-12-31
 
+### 2:47 AM EST — Security Center and business options tightened; unexpected 1:41 AM post found
+
+- Domain security: added kypriatechnologies.org as the portfolio's trusted website domain (Security Center → Domain security → Add domain → Add → Confirm). Dialog reported "Changes applied"; reopening the card showed "Approved domains: kypriatechnologies.org". Ads pointing at domains not on this list now need admin approval.
+- Campaign labels: switched from "Default" to "Show as optional" in Security Center, so labels can be added when creating ad campaigns. Persisted after reload.
+- Meta One: switched off in Business info → Business options, so people in the portfolio cannot buy or manage a Meta One plan or attach a payment method through it. Persisted after reload.
+- Not changed on purpose: Two-factor authentication stays "No one" per the 1:49 AM EST human decision. Passkeys shows "Admins only" with the note "1 out of 2 people need to turn on passkeys before they access this portfolio"; left as found, owner to decide. Business details (website, address, Tax ID) left untouched so the Apr 12, 2026 verification cannot be disturbed. Peer Approval and Ad account security approval rules left off; single-operator portfolio. Threads accounts: none added; the Add dialog requires agreeing to Instagram and Threads Terms on behalf of the portfolio and logging into the Threads account, so it needs approval and the owner's login.
+- Security Center layout changed on reload during the session: after saving, the ads-protection cards (Peer Approval, Domain security, Ad account security) disappeared and Passkey Management plus Review People's Access appeared. The saved domain setting was confirmed through the card's Manage dialog before the swap.
+- Unexpected published post found while checking the Planner: a textless "Welcome to the Basilica. Sit beside me." Zeus card went out Thu Dec 31, 1:41 AM to the Facebook Page (photo 122134967096893128, story_fbid pfbid02Q5q3zYBAaNM8Fq8BFwx2ogtcpURGasB7cHRNSCFVdtY4b7Kmt5PrEWkMtzJSEC5Kl), to Instagram @godlyzeus.ai (post Dhmm3N-ioWq) and to the Facebook Page story (content 1652145269458665). No caption, no link, 1 share, 0 views at 2:45 AM. It is not in the scheduled queue or this log; origin unknown. Not deleted. Owner to decide keep or delete.
+- Ads Manager Ad account Settings opened in a new tab but is outside the browser session's site permissions; left open for the owner.
+- Scheduled list re-verified 2:35 AM EST: still exactly 4 rows (Zeus reels Dec 31 7:00 PM IG and 7:30 PM FB; Lifesphere photos Jan 1 6:00 AM IG and 6:30 AM FB).
+
 ### 2:26 AM EST — Meta Business email: no code arrived, pending request removed
 
 - Human report at 2:20 AM EST: no confirmation email arrived, checked again including Spam/Promotions. Two sends total (first ~1:46 AM, one Resend ~1:49 AM).
