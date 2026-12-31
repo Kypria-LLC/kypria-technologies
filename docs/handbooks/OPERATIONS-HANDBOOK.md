@@ -1,13 +1,15 @@
 # OPERATIONS HANDBOOK — Kypria Technologies
 
 Space: Code & Automation. Owner of truth: this file, refreshed by probing — never by memory.
-Version 1.3 — compiled 2026-10-23 (EDT), Gate 5 hardened 2026-11-05, inventory refreshed 2026-11-06. Entries carry one of three statuses:
+Version 1.4 — compiled 2026-10-23 (EDT), Gate 5 hardened 2026-11-05, inventory refreshed 2026-11-06, team log linked 2026-12-30. Entries carry one of three statuses:
 - [VERIFIED 2026-10-23] — confirmed live, with the probe used
 - [REPORTED 2026-10-23] — diagnosed in the operator's forensic session; re-verify before acting
 - [OPEN] — known gap, not yet resolved
 
 Core rule: probe, don't remember. Every system below has a verification command. If the
 command output disagrees with this file, the command wins and this file gets edited.
+
+Dated operating events, verified milestones and cross-thread handoffs live in the append-only [Team Operations Log](../operations/TEAM-LOG.md).
 
 ---
 
@@ -138,6 +140,7 @@ Rule: the gap is always between two adjacent steps. Find the pair, fix that seam
   removed. 2026-11-06 operator curl.exe: no "Gumroad" match in the quiz response; the homepage returned the 3 AI Studio links and the quiz hero. A separate agent fetcher returned older content (Signature C) and was not used. [OBSERVED 2026-11-06, quiz and homepage only]
 
 Changelog
+- 2026-12-30 v1.4: linked the append-only Team Operations Log for dated operating events and handoffs.
 - 2026-11-06 v1.3: inventory refreshed with dated observations; deploy-freeze claim withdrawn as unsupported.
 - 2026-11-05 v1.2: Gate 5 blacklist rendered as per-line "never use" bullets so any
   single-line grep hit is self-explaining; committed to repo under docs/handbooks/.
