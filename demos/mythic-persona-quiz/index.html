@@ -679,6 +679,35 @@ body {
   box-shadow: 0 4px 16px rgba(43, 187, 173, 0.2);
 }
 
+/* Annual sub-link beneath the monthly Temple CTA */
+.cta-annual {
+  display: block;
+  margin-top: -4px;
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.3s ease;
+}
+
+.cta-annual:hover {
+  color: var(--text-primary);
+}
+
+.cta-annual-zeus:hover {
+  color: var(--gold);
+}
+
+.cta-annual-aphrodite:hover {
+  color: var(--rose-gold);
+}
+
+.cta-annual-lifesphere:hover {
+  color: var(--teal);
+}
+
 .cta-outline {
   color: var(--amethyst);
   background: transparent;
@@ -1292,6 +1321,14 @@ const ARCHETYPE_TO_PERSONA = {
   curator:    { persona: 'lifesphere', emoji: '🌍', color: '#2bbbad', stripe: 'https://buy.stripe.com/3cI28q81xeAnbklff71gs0t?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', tier: 'Lifesphere Temple', price: '$149/mo' }
 };
 
+/* Annual option for each Temple (active Stripe Payment Links, verified 2026-12-30).
+   Aphrodite's annual price sits on the legacy Aphrodite Temple product (prod_TVGvaVGH5D6422). */
+const PERSONA_ANNUAL = {
+  zeus:       { stripe: 'https://buy.stripe.com/00w00i2Hd1NB2NPd6Z1gs0R?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', price: '$490/year' },
+  aphrodite:  { stripe: 'https://buy.stripe.com/7sYbJ05Tpbobcop8QJ1gs0Q?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', price: '$790/year' },
+  lifesphere: { stripe: 'https://buy.stripe.com/dRm3cu3Lh3VJ4VX7MF1gs0S?utm_source=quiz&utm_medium=result&utm_campaign=mythic_persona', price: '$1,490/year' }
+};
+
 /* ============================================
    PERSONA VOICES
    ============================================ */
@@ -1731,11 +1768,14 @@ function buildDynamicCTAs(personaMapping) {
     aphrodite:  'cta-btn cta-temple-aphrodite',
     lifesphere: 'cta-btn cta-temple-lifesphere'
   };
+  const annual = PERSONA_ANNUAL[persona];
 
   // ACTION 1 v2 (May 15 2026): Founding $19/mo tier retired (product/price/payment-link deactivated in Stripe livemode). Result page is the single persona-matched Temple Buy hero + share. No competing CTAs.
+  // 2026-12-30: annual Payment Link added as a sub-link under the same Temple buy hero (monthly default), keeping one Temple offer and the share button. Both links carry the visitor's campaign via client_reference_id.
   // PR B (Oct 2026): result_fallback waitlist link removed — the quiz email gate already captures email+UTMs; the legacy Google Form is retired (see FUNNEL-CONTRACT checkpoint #3). Historical form responses: PENDING operator export; import as source=waitlist via authorized path (not capture-lead).
   ctaSection.innerHTML = `
     <a href="${checkoutUrl(personaMapping.stripe)}" target="_blank" rel="noopener noreferrer" class="${templeClasses[persona]}" onclick="trackCheckoutIntent('${persona}','primary')">Enter the ${personaMapping.tier} — ${personaMapping.price}</a>
+    <a href="${checkoutUrl(annual.stripe)}" target="_blank" rel="noopener noreferrer" class="cta-annual cta-annual-${persona}" onclick="trackCheckoutIntent('${persona}','annual')">or save with annual — 2 months free → ${annual.price}</a>
     <button class="cta-btn cta-share" id="shareBtn" onclick="shareArchetype()" style="margin-top:18px">Share Your Archetype</button>
   `;
 }

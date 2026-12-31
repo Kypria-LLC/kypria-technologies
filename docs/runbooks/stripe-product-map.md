@@ -1,4 +1,4 @@
-# Kypria / Godly Zeus Stripe Product Map — v1.2 (2026-12-30, live-verified)
+# Kypria / Godly Zeus Stripe Product Map — v1.3 (2026-12-30, live-verified)
 
 > **WARNING: livemode = true. All transactions are real money. There is no sandbox here. Every product created, price set, or payment link generated is live.**
 
@@ -34,9 +34,9 @@ Corrections vs v1.1: Aphrodite and Lifesphere are **monthly subscriptions**, not
 
 ---
 
-## Annual Prices — active, wired nowhere (decision open)
+## Annual Prices — active, wired on the quiz result page (2026-12-30)
 
-All three annual Payment Links are active in Stripe, created 2026-12-18. PR #93 removed the homepage annual buy links and replaced them with quiz CTAs; no page on main references these URLs.
+All three annual Payment Links are active in Stripe, created 2026-12-18. PR #93 removed the homepage annual buy links and replaced them with quiz CTAs. On 2026-12-30 the three annual links were wired as sub-links beneath the monthly Temple CTA on the quiz result page (`demos/mythic-persona-quiz/index.html`); the monthly link remains the primary button.
 
 | Persona | Annual Price | Price ID | Product ID | Payment Link |
 |---|---|---|---|---|
@@ -44,7 +44,7 @@ All three annual Payment Links are active in Stripe, created 2026-12-18. PR #93 
 | Aphrodite | $790/yr | `price_1TXfDsADK1uzxo0bWKLzsVwG` | `prod_TVGvaVGH5D6422` (legacy product) | https://buy.stripe.com/7sYbJ05Tpbobcop8QJ1gs0Q (`plink_1TXfDzADK1uzxo0bRPDNgLBt`) |
 | Lifesphere | $1,490/yr | `price_1TXfDrADK1uzxo0bcU7Ep8CH` | `prod_TVH0jrAakN4K9E` | https://buy.stripe.com/dRm3cu3Lh3VJ4VX7MF1gs0S (`plink_1TXfDzADK1uzxo0bNpV0nJ0Z`) |
 
-Note: the Aphrodite annual price is attached to the legacy product (`prod_TVGvaVGH5D6422`), not the quiz product (`prod_ULLD9uSHwzaznx`). Wiring an annual option on the quiz result page is an open product decision.
+Note: the Aphrodite annual price is attached to the legacy product (`prod_TVGvaVGH5D6422`), not the quiz product (`prod_ULLD9uSHwzaznx`). Both still map to the same Aphrodite Temple subscription offer on the result page.
 
 ---
 
@@ -141,3 +141,4 @@ The result page collapses to ONE persona-matched Stripe Buy hero + share. The $1
 | v1.0 | May 12 2026 | Initial canonical map. |
 | v1.1 | May 12 2026 | Founding Member tier shipped; quiz anchor wired (commit `0d99ce7`). |
 | v1.2 | 2026-12-30 | Live-verified against Stripe API: zero subscriptions, charges, or payment intents; Aphrodite and Lifesphere corrected to monthly; correct product/price IDs; annual links added (active, unwired); Founding Member marked retired; off-funnel links listed; crawl-liveness pitfall added. |
+| v1.3 | 2026-12-30 | Annual links wired on the quiz result page as sub-links beneath each monthly Temple CTA (Zeus $490/year, Aphrodite $790/year, Lifesphere $1,490/year). Product decision closed. |

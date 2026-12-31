@@ -113,19 +113,19 @@ utm_source=<platform>organic&utm_medium=post&utm_campaign=<archetype><batch>
 
 ## 3. Voice / mapping registry: archetype → temple → Stripe → return
 
-Stripe product map verified 2026-05-18 via Stripe API (PRs #81, #82). Re-probe before edits.
+Stripe product map re-verified 2026-12-30 via Stripe API livemode (PRs #81, #82, #100); annual links wired the same day.
 
 | Archetype key | Temple | Stripe | Buy link (canonical) | Status |
 |---|---|---|---|---|
-| `zeus` | Zeus — $49/mo or $490/yr | `prod_TVGm7qxwJwd2eU`, `price_1SYGFAADK1uzxo0bLHS82RMu`, `plink_1SlffkADK1uzxo0bBxG4J6Ml` | `https://buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E` | VERIFIED 2026-05-18; #81 |
-| `aphrodite` | Aphrodite — $79/mo or $790/yr | price IDs: [OPEN] re-probe Stripe | quiz result: `buy.stripe.com/5kQfZg3Lhak73RTgjb1gs0O` (homepage buy links removed in PR #93; `buy.stripe.com/eVqeVc0z5csfdst8QJ1gs0s` still in `docs/shrine-launch/index.html`) | canon URLs; IDs re-verify |
-| `lifesphere` | Lifesphere — $149/mo or $1490/yr | price IDs: [OPEN] re-probe Stripe | `buy.stripe.com/3cI28q81xeAnbklff71gs0t` | canon URLs; IDs re-verify |
+| `zeus` | Zeus — $49/mo or $490/yr | monthly: `prod_TVGm7qxwJwd2eU`, `price_1SYGFAADK1uzxo0bLHS82RMu`, `plink_1SlffkADK1uzxo0bBxG4J6Ml`; annual: `price_1TXfDrADK1uzxo0bnk3ab6CG`, `plink_1TXfDzADK1uzxo0bSwsi9gMJ` | monthly `buy.stripe.com/6oUbJ095Bcsfcopd6Z1gs0E`; annual `buy.stripe.com/00w00i2Hd1NB2NPd6Z1gs0R` | VERIFIED 2026-12-30 |
+| `aphrodite` | Aphrodite — $79/mo or $790/yr | monthly (quiz): `prod_ULLD9uSHwzaznx`, `price_1TMeXHADK1uzxo0bSj1wnKFi`, `plink_1TMeXLADK1uzxo0by6QHVJ71`; annual (legacy product): `prod_TVGvaVGH5D6422`, `price_1TXfDsADK1uzxo0bWKLzsVwG`, `plink_1TXfDzADK1uzxo0bRPDNgLBt` | monthly `buy.stripe.com/5kQfZg3Lhak73RTgjb1gs0O`; annual `buy.stripe.com/7sYbJ05Tpbobcop8QJ1gs0Q` | VERIFIED 2026-12-30; legacy homepage link only in `docs/shrine-launch/index.html` |
+| `lifesphere` | Lifesphere — $149/mo or $1,490/yr | monthly: `prod_TVH0jrAakN4K9E`, `price_1SYGSEADK1uzxo0bwoAZP2XQ`, `plink_1SYGcvADK1uzxo0bML6yyU00`; annual: `price_1TXfDrADK1uzxo0bcU7Ep8CH`, `plink_1TXfDzADK1uzxo0bNpV0nJ0Z` | monthly `buy.stripe.com/3cI28q81xeAnbklff71gs0t`; annual `buy.stripe.com/dRm3cu3Lh3VJ4VX7MF1gs0S` | VERIFIED 2026-12-30 |
 
 Deactivated 2026-05-18 (PR #82), never reactivate: `plink_1SYGWEADK1uzxo0bL3dxioCk`, `plink_1TLN30ADK1uzxo0bX5YhqUiD`, `plink_1TMO03ADK1uzxo0bDPYqiCBo`. Backup metadata: `docs/runbooks/stripe-deprecated-plinks.json`.
 
-### Result-page CTA structure — VERIFIED 2026-10-24
+### Result-page CTA structure — VERIFIED 2026-12-30
 
-The result page renders exactly **2 primary CTAs**: (1) a single persona-matched **Temple Buy** hero linking the persona's canonical Stripe URL, and (2) a **Share Your Archetype** button. Secondary affordances: an "Explore the full Pantheon" link, a dynamic "Visit the Temple" link, and a "Retake the Trial" button. This supersedes the v1.1 note "4 competing CTAs": the design intent is a single Temple Buy hero + share, with no competing buy CTAs.
+The result page renders exactly **2 primary CTAs**: (1) a single persona-matched **Temple Buy** hero linking the persona's canonical monthly Stripe URL, with a small annual-pricing sub-link beneath it linking the persona's annual Stripe URL, and (2) a **Share Your Archetype** button. Secondary affordances: an "Explore the full Pantheon" link, a dynamic "Visit the Temple" link, and a "Retake the Trial" button. The annual sub-link is the same Temple offer on a yearly term, not a competing offer; the monthly link remains the hero. This supersedes the v1.1 note "4 competing CTAs" and extends the 2026-10-24 single-hero structure (annual wired 2026-12-30).
 
 ### Return-URL / branded-copy discipline (the drift lesson)
 
@@ -203,6 +203,7 @@ The result page renders exactly **2 primary CTAs**: (1) a single persona-matched
 | Version | Date | Change |
 |---|---|---|
 | **v1.5** | 2026-12-27 | Added §7 Divine Trinity Web Oracles: multi-persona `/api/oracle-chat` allowlist (`lifesphere`, `zeus`, `aphrodite`), `zeus-chat` and `aphrodite-chat` pages linked from `/docs/divine-trinity/`, god/deity identity disclosure enforcement, zero funnel/leads/Stripe/Pixel coupling. |
+| **v1.5** | 2026-12-30 | Wired the three active annual Stripe Payment Links as sub-links beneath the monthly Temple CTA on the quiz result page; re-verified Stripe product/price/payment-link IDs; closed the annual open decision. |
 | **v1.4** | 2026-12-25 | Removed the CORS-blocked `sendBeacon` path and unused AI Studio `messenger` fields from the quiz; documented direct anon insert (`postLeadToSupabase`) as primary write path and single `Lead`/`quiz_capture` event firing; removed AI Studio links across 8 HTML files, Stripe test links from `pricing.html`, and buy links from `index.html` and `ai-hub.html`; recorded dropped `read_trinity_leads_for_alert` RLS policy. |
 | **v1.3** | 2026-10-24 | Added §6 Trinity Messenger Surface + Alert Path: Messenger auto-reply/away/keyword canon (`kw_quiz` split from `MIRROR`, FAQ retired, "60 seconds" copy rule), PII-free `public.recent_trinity_leads()` RPC + `read_trinity_leads_for_alert` RLS policy, `Trinity-Lead-Alert` 15m Power Automate flow + OneDrive `TrinityLeadAlert.xlsx` watermark/alert_log ledger (`Δ-020`), and v1.3 non-blocking follow-ups. |
 | **v1.2** | 2026-10-24 | Added §1a archetype→persona mapping and §1b live end-to-end verification; rewrote constraint traps to reflect the armed CHECK constraint; added §1c NULL-footgun migration record; marked checkpoint 3 RESOLVED; corrected the result-page CTA description to the verified 2-CTA structure (superseding "4 competing CTAs"); confirmed the quiz HTML is free of Gumroad/waitlist strings; added the `trinityb01` launch-campaign convention. |
