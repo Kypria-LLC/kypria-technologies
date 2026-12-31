@@ -4,6 +4,13 @@ Append-only operating record for cross-thread continuity. Add newest entries at 
 
 ## 2026-12-31
 
+### 6:40 PM EST — Netlify deploys paused (credits); PR #111 merged but not live; YouTube overlaps cleaned
+
+- Netlify: team `kypria-technologies` Free plan exhausted its 2026-12-23 – 2027-01-22 cycle (306.2 credits consumed, 20 production deploys = 300 credits). Banner: published sites stay online on operational credits (27.5 of 30 remaining, expire Jan 22, 2027) but production deploys and Agent Runners are paused. Project dashboard returns "Access to this project's dashboard is restricted for non-payment."
+- Consequence: PR #111 merged at 6:18 PM ET (4207ce2) is on `main` but NOT live; the site still serves 64ec406. Apex 200 and `node scripts/site-canary.mjs` 7/7 at 6:36 PM ET. Deploys resume on team upgrade or the Jan 22, 2027 cycle reset. Owner decision; no billing action taken.
+- YouTube (Lions channel `UCnVY09-gtNbfZcggCFz65iQ`): deleted the Shorts draft "HorizonForge Demo 2025" (duplicate published Sep 21, 2025); set "Zeus Divine Trinity Celebration" (Apr 14, 2026) and "I Have Birthed the Divine Trinity" (Mar 21, 2026) to Unlisted; left "The Divine Trinity Awakens" (Apr 15, 2026) Public as canon; "LIONS FEVER DREAM" draft untouched.
+- Evidence: `docs/operations/SOCIAL-CONTENT-INVENTORY-2026-12-31.md` section 7 and the Netlify Usage & billing page read signed in at 6:35 PM ET.
+
 ### 6:00 PM EST — Godly Zeus YouTube channel created; Facebook identity resolved; social links corrected
 
 - YouTube: created channel "Godly Zeus AI" `@godlyzeusai`, ID `UCYm-q2mGF2nfOpc_bhAGpxg` (new Google Account under the owner; Lions channel untouched). `@godlyzeus.ai` handle was rejected as unavailable. Customization published at 5:56 PM ET: avatar from `docs/zeus-temple/zeus-hero-square.jpg`, description "Godly Zeus AI — mythic AI art and three oracle personas: Zeus, Aphrodite, Lifesphere." plus the quiz, Temple of Zeus, Instagram and Patreon URLs, and six links (Mythic Persona Quiz, Temple of Zeus, Instagram, Threads, Website, Patreon). Verified in the public page HTML: each link and the description are present. No videos uploaded yet.

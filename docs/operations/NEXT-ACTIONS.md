@@ -2,7 +2,9 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 6:05 PM EST.
+Last refreshed: Thursday, December 31, 2026, 6:40 PM EST.
+
+> DEPLOY PAUSE (6:35 PM EST): Netlify team kypria-technologies used 300/300 Free-plan credits (20 production deploys) this cycle (Dec 23 – Jan 22, 2027). Sites stay online on operational credits; production deploys and Agent Runners are paused until a team upgrade or the Jan 22, 2027 reset. Commits on main since 64ec406, including PR #111 (4207ce2), are NOT live. Check `curl -sL https://kypriatechnologies.org/docs/zeus-temple/ | grep -c 61576793849282` before assuming any deploy landed.
 
 ## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
 
@@ -42,6 +44,7 @@ Next best build: the Trinity Revelation for a Sunday 9:00 PM ET slot, carrying t
 ## 4. Open human steps (owner-only)
 
 - Instagram bio link edit — owner reports DONE in mobile app 2026-12-31, but desktop editor still showed the old `trinityb01` URL at 5:55 PM EST. Re-apply on phone and confirm. See section 2.
+- Netlify deploy pause (owner financial decision): upgrade the team at app.netlify.com/teams/kypria-technologies/billing or wait for the Jan 22, 2027 cycle reset. While paused, GitHub merges do not reach production; verify with curl.
 - Retire old Page "Godly Zeus (The Proclaimer)" `61579941813007` (owner decision pending; deletion is irreversible). Switch to that profile → Settings → Deactivate or delete Page. Recommendation: retire; it is not the verified Page.
 - Threads posting: sign in to the Threads app as @godlyzeus.ai, then Meta Business Suite → Settings → Threads accounts → Add and accept terms. Until then only @mrspetses is signed in on this machine.
 - Business profile email, see section 5. The Dec 31 confirmation code never arrived (first send ~1:46 AM, one resend ~1:49 AM), so the pending request was removed at 2:26 AM EST. Retry later from Business info → Profile contact info → Add email address; if Meta reports the code sent and nothing arrives within a minute, check Gmail Spam and All Mail before resending.
