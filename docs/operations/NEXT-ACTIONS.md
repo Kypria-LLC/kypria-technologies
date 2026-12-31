@@ -2,7 +2,7 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 2:58 AM EST.
+Last refreshed: Thursday, December 31, 2026, 3:17 AM EST.
 
 ## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
 
@@ -19,6 +19,7 @@ All four rows are Public, organic, $0 ad spend, Boost off, Facebook Story off. P
 
 ## 2. Checks that are due (do these before making anything new)
 
+- [x] Inbox sweep completed 3:17 AM EST: 27 customized replies sent to waiting Messenger threads (37 inventoried; 10 skipped for skip-list, opt-out, internal, unsupported or Meta messaging block). Yamez Sokolov's immediate 3:16 AM reply about the eight-month delay was answered with an apology and no pitch. Do not resend; details and contact IDs are in TEAM-LOG 3:17 AM EST. If the owner asks for a follow-up, check for new inbound first.
 - [ ] After 7:35 PM ET Thu Dec 31: confirm both Zeus "The Knock" Reels are live on Instagram and Facebook; the quiz link resolves; the AI disclosure is visible in frame and in the caption.
 - [ ] After 6:35 AM ET Fri Jan 1: confirm both Lifesphere photos are live; captions carry `utm_source=igorganic` (Instagram) and `utm_source=fborganic` (Facebook) with `utm_campaign=lifesphereb01`; the card renders with headline and CTA; the quiz URL resolves.
 - [ ] Instagram bio link: still the old `trinityb01` URL. Edit it to https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=igorganic&utm_medium=post&utm_campaign=lifesphereb01 from the Instagram mobile app. Instagram web refuses link edits.
@@ -80,3 +81,4 @@ Open:
 - Comment as the Page on a Facebook post: open `/latest/insights/object_insights/?content_id=<id>`, fill the `div[role="textbox"][contenteditable="true"]` labelled "Comment as Godly Zeus AI" (the fill tool works), then send Enter. Enter submits; the box clears and the comment shows as Author. A link preview card is generated automatically. On a cross-posted Instagram post the same comment appears as "1 comment from Facebook"; native IG comments need the Instagram app logged in as @godlyzeus.ai.
 - Create a Meta passkey (Owner): personal Facebook → Settings → Accounts Center (`accountscenter.facebook.com`) → Password and security → Passkey → Create passkey. Verify with SMS to the phone on file, then macOS shows "Save a passkey?" in the browser and asks for the Mac password; after the owner enters it, the passkey saves to iCloud Keychain. `accountscenter.facebook.com/passkey/management` lists it with created date. Portfolio Security Center still reports "1 out of 2 people need to turn on passkeys" while business user Godly Zeus (@godlyzeus.ai) has no passkey.
 - Native OS dialogs (passkey save, Mac password) are not in the page DOM; inspect with a macOS `screencapture` screenshot if the page spinner sticks, and let the owner type the Mac password directly.
+- Reply in Inbox: use the local Comet tab at `/latest/inbox/all?asset_id=1058205557375892&business_id=2061212768049584&ir_qe_exposed=1&thread_type=FB_MESSAGE&mailbox_id=1058205557375892&selected_item_id=<contact_id>`. The `selected_item_id` equals the row's `data-maiba-contact-id`; the thread list is virtualized, so collect IDs in scroll passes. Read the conversation as `document.body.innerText` between "Assign this conversation" and "Reply in Messenger". Fill `div[role="textbox"][contenteditable="true"]` (placeholder "Reply in Messenger…"), verify `innerText`, then send Enter. Confirm the message appears in-thread and the composer clears; the quiz link preview renders "Meet Your Mythic Persona". Some rows show "You are no longer able to send messages to this person" — skip those. For DMs use the quiz URL `https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=messengerorganic&utm_medium=dm&utm_campaign=divine_trinity`, one CTA only, 300 characters max, no emoji; opt-outs, formal complaints and hostile threads get no marketing link. Local voice notes can be transcribed with Homebrew `whisper-cli` after extracting the Messenger CDN URL from the voice player.
