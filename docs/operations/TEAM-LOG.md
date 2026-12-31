@@ -4,6 +4,19 @@ Append-only operating record for cross-thread continuity. Add newest entries at 
 
 ## 2026-12-30
 
+### 10:45 PM EST — Patreon | Mrspetses campaign cleanup, Meta-link sweep, and Adult/18+ recategorization request
+
+- Campaign: Mrspetses (Patreon campaign 14662194).
+- Tiers: rewrote descriptions and welcome notes for the five paid tiers — Witness $3, Acolyte $10, Scribe $25, Oracle $50, and Illuminator $100.
+- Benefits: removed 17 legacy benefit items containing raw S3 storage links, Windows file paths, Discord roles, Friday livestream promises, and FIRSTMOON claims; 25 clean benefit items remain across the five tiers.
+- Pinned Welcome post 153680980: aligned the five membership bullets to the current tier copy; 8 links preserved and verified.
+- Meta-link cleanup: replaced legacy Messenger and AI Studio links in posts 153695591, 153548414, 138549004, and 136871628 with kypriatechnologies.org oracle chat links; added a site-chat update to 152502135.
+- Legacy post cleanup: updated old tier names and prices in 141915047 and 141675316; removed the Discord placeholder and dead Google Drive asset-catalog link from 141675316; replaced a raw S3 video link in 138550632 with a membership CTA; removed stale Seven Moth-Words wording from 158314795.
+- Patreon Support: submitted the Adult/18+ to Safe for All Audiences recategorization request through Page settings > Adult content > Request to change status. Patreon Help Center confirmed request 4490876; the campaign remains marked 18+ pending review.
+- Verification: signed-in Patreon API audit found five paid tiers plus the Free tier, 25 benefit items with 0 bad items, and 37 posts with 0 bad posts for Meta links, legacy placeholders, stale prices, or dead storage/Drive links. All 14 public Patreon URLs checked returned HTTP 200; nine Kypria site URLs returned HTTP 200.
+- Evidence: https://www.patreon.com/Mrspetses/membership; https://www.patreon.com/cw/Mrspetses; Patreon Help Center request 4490876.
+- Next act: check Patreon Support response and confirm the campaign is no longer flagged as 18+; if denied, fix the items in Patreon's reply and resubmit. Owner checks remain on the Zeus memory claim in post 153695591 and the unnamed Discord quotes in the Glimpse post.
+
 ### 9:39 PM EST — Zeus | The Knock Quiz Cut scheduled and verified
 
 - Human approval: "I Do Approve the Zeus quiz cut and schedule it for Thursday December 31."
