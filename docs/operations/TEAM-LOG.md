@@ -4,6 +4,14 @@ Append-only operating record for cross-thread continuity. Add newest entries at 
 
 ## 2026-12-31
 
+### 2:26 AM EST — Meta Business email: no code arrived, pending request removed
+
+- Human report at 2:20 AM EST: no confirmation email arrived, checked again including Spam/Promotions. Two sends total (first ~1:46 AM, one Resend ~1:49 AM).
+- Action: in Business info → Profile contact info, the pending mrspetses@gmail.com entry was removed through its dropdown → "Remove email address". Email now reads "None" with "Add email address". No confirmation dialog; removal is immediate and reversible by adding the address again.
+- Effect: every Email toggle on Settings → Notifications is disabled again ("Email ()") until an email is added and confirmed. Any code that was issued earlier can no longer confirm anything.
+- Not retried: no third code request. Retry on a later day with "Add email address"; if Meta again reports the code sent and nothing arrives, check Gmail Spam and All Mail, and Meta's own email settings, before trying a third time.
+- Browser: the old MBS tab had closed; a fresh local tab at Business info confirmed the removal.
+
 ### 1:55 AM EST — Meta Business settings audited; three tangles fixed, email confirmation pending
 
 - Scope: read-only audit of business portfolio 2061212768049584 ("Godly Zeus by Kypria Technologies") plus two saved fixes and one pending change. No ad spend, no asset created or deleted, no partner added, no people removed.

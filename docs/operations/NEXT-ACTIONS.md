@@ -2,7 +2,7 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 1:55 AM EST.
+Last refreshed: Thursday, December 31, 2026, 2:26 AM EST.
 
 ## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
 
@@ -37,7 +37,7 @@ Next best build: the Trinity Revelation for a Sunday 9:00 PM ET slot, carrying t
 ## 4. Open human steps (owner-only)
 
 - Instagram bio link edit (mobile app only), see section 2.
-- Business profile email confirmation, see section 5. The 6-digit code did not arrive on the first send or the 1:49 AM EST resend.
+- Business profile email, see section 5. The Dec 31 confirmation code never arrived (first send ~1:46 AM, one resend ~1:49 AM), so the pending request was removed at 2:26 AM EST. Retry later from Business info → Profile contact info → Add email address; if Meta reports the code sent and nothing arrives within a minute, check Gmail Spam and All Mail before resending.
 
 ## 5. Meta Business settings — state after the December 31, 2026 audit
 
@@ -51,7 +51,7 @@ Done December 31, 2026 (do not redo):
 
 Open:
 
-- Business profile email is empty. Adding mrspetses@gmail.com is stuck at "Pending confirmation": Meta said it sent a 6-digit code, none arrived; one resend clicked. While pending, every Email toggle under Settings → Notifications is disabled and reads "Email ()". The in-app Meta Business Suite toggles are on for Business permissions, Business roles, Business updates and Support; Marketing updates is off. After the email is confirmed, turn on Email for Business permissions and Business roles.
+- Business profile email is not set. The Dec 31 attempt to add mrspetses@gmail.com stayed at "Pending confirmation" after two sends with no code delivered; at 2:26 AM EST the pending entry was removed via its dropdown → "Remove email address" and Email reads "None". While no email is set, every Email toggle under Settings → Notifications is disabled and reads "Email ()". The in-app Meta Business Suite toggles are on for Business permissions, Business roles, Business updates and Support; Marketing updates is off. After a future email is confirmed, turn on Email for Business permissions and Business roles.
 - Pixel-to-site reconcile: this portfolio's only pixel is Godly Zeus Web Pixel 1024027273624000 ("Pixel is receiving events"). The site analytics tag and the kypria-deploy skill name Meta Pixel 1236706014984822 (Kypria portfolio 1986097145242511); legacy 750068155374586 is blacklisted for ad use. Confirm which pixel fires on kypriatechnologies.org before any paid work.
 - Ad accounts: this portfolio owns Godly Zeus Ads 1613993156363506 (Active, PayPal, $0.00 outstanding). Legacy accounts 2049364046010873 and 812929881544066 are not owned here; 2049364046010873 stays off-limits for new spend without approval.
 - Legacy Page "Godly Zeus", ID 809223708930617, is individually owned, blacklisted, and only appears in the portfolio Pages list because the user has partial access. Never use it.
