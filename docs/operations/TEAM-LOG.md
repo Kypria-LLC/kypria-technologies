@@ -2,6 +2,44 @@
 
 Append-only operating record for cross-thread continuity. Add newest entries at the top. Verify live state before adding a status claim; record the evidence checked and the next concrete action. Never record credentials, tokens or secrets.
 
+## 2026-12-31
+
+### 1:55 AM EST — Meta Business settings audited; three tangles fixed, email confirmation pending
+
+- Scope: read-only audit of business portfolio 2061212768049584 ("Godly Zeus by Kypria Technologies") plus two saved fixes and one pending change. No ad spend, no asset created or deleted, no partner added, no people removed.
+- Fixed — Primary Page: it read "None". Set to Godly Zeus AI (1058205557375892) in Business info → Edit. Toast "Changes saved"; card now reads "Primary page: Godly Zeus AI".
+- Fixed — Instagram access: Kostadinos Kyprianos held only Partial access on @godlyzeus.ai. Switched to Full access (Everything). Meta warned this also gives access to connected ad account 2049364046010873's payment method; accepted. Toast "This person's access to business assets was updated."
+- Pending — business profile email: Email was "None", which disables every Email toggle on Settings → Notifications (all read "Email ()"). Tried to add mrspetses@gmail.com; Meta accepted it as "Pending confirmation" and toasted "Confirmation code sent", but no code email arrived. One Resend clicked at 1:49 AM EST; code expires 60 minutes after send. Finish in Business info → Profile contact info → pending email menu (...).
+- 2FA: Security Center read "Who's required to turn on two-factor authentication? No one". Human decision at 1:49 AM EST: leave 2FA off. Do not enable it without a fresh instruction.
+- Verified portfolio inventory: Page Godly Zeus AI (owned by the portfolio; full: Kostadinos Kyprianos, KypriaAds, ZeusPublisher; partial: Godly Zeus); Instagram @godlyzeus.ai 17841480052164129, connected to that Page (full: Godly Zeus, Kostadinos Kyprianos, ZeusPublisher); ad account Godly Zeus Ads 1613993156363506, Active, PayPal, $0.00 outstanding (full: Kostadinos, KypriaAds; partial: ZeusPublisher); pixel Godly Zeus Web Pixel 1024027273624000, receiving events (full: KypriaAds, ZeusPublisher); domain kypriatechnologies.org verified (1344907294200358), 0 partners; 0 partner requests; 0 connected business apps; business verification Verified for KYPRIA L.L.C on Apr 12, 2026.
+- Do-not-use confirmed in settings: a second Page named "Godly Zeus", ID 809223708930617, is owned by individual people and shows in the portfolio Pages list only because the user holds partial access. It is on the blacklist. Never post to, assign, or spend against it.
+- Open mismatch for a future ads session: this portfolio's only pixel is 1024027273624000 (Godly Zeus Web Pixel), while the site analytics tag and the kypria-deploy skill name Meta Pixel 1236706014984822 (Kypria portfolio 1986097145242511); legacy 750068155374586 is blacklisted for ad use. Reconcile before any paid work.
+- Cosmetic oddities observed, untouched: Business details website points to https://kypriatechnologies.org/docs/zeus-temple/ rather than the root domain; Primary business location is None; ad account creation limit 1; "WhatsApp needs more information" warning sits under the Verified badge; Setup guide still lists Add a Page, Add an Instagram profile, Invite people and Create an ad account although all four exist.
+- Companion board: [NEXT-ACTIONS.md](NEXT-ACTIONS.md) — live queue, due checks, open human steps, weekly quota owed, and the verified Meta Business Suite how-to so the same mechanics are not rediscovered.
+- Next act: if a code arrives in the hour, confirm the email and turn on Email for Business permissions and Business roles; otherwise retry the email another day. Then verify the Zeus Reels after 7:35 PM ET Dec 31 and the Lifesphere photos after 6:35 AM ET Jan 1.
+
+### 1:27 AM EST — Lifesphere | Before the Year Begins scheduled and verified
+
+- Human approval: "Approve and schedule" for the Lifesphere card, Caption A, organic, $0 spend, IG Fri Jan 1 6:00 AM ET and FB Fri Jan 1 6:30 AM ET.
+- Scheduled in Meta Business Suite (Comet local browser, composer for asset_id 1058205557375892 / business_id 2061212768049584) in one Customize-for-both session.
+- Instagram @godlyzeus.ai: Photo, Friday January 1, 2027, 6:00 AM ET, Public, Caption A with utm_source=igorganic plus "Ο σύνδεσμος στο προφίλ.".
+- Facebook Godly Zeus AI: Photo, Friday January 1, 2027, 6:30 AM ET, Public, Caption A with utm_source=fborganic.
+- Switches at submit: Customize on, Set date and time on, Share to Facebook Story off, Boost off. $0 ad spend.
+- Verified after submit: MBS Scheduled list showed 4 rows — the two new Lifesphere photos (Jan 1 2027) plus the two unchanged Zeus reels (FB Thu Dec 31 7:30pm, IG Thu Dec 31 7:00pm). Planner week view Dec 27 – Jan 2 showed Fri Jan 1 6:00 AM igorganic card and 6:30 AM fborganic card.
+- Evidence: Perplexity AI Lab project record AI-Lab/Organic/2026-12-31-Lifesphere-New-Year-Roots/2026-12-31-Lifesphere-New-Year-Roots-post-DRAFT.md (status inside: SCHEDULED, execution record in section 4a).
+- Open human step: Instagram bio link edit (mobile app only) to the igorganic quiz URL.
+- Next check: confirm both posts go live around 6:00 / 6:30 AM ET Jan 1 and the quiz URL resolves.
+
+### 1:35 AM EST — Lifesphere | Before the Year Begins drafted (Ritual, pending approval)
+
+- New post package built for the missing Lifesphere voice: AI-Lab/Organic/2026-12-31-Lifesphere-New-Year-Roots/2026-12-31-Lifesphere-New-Year-Roots-post-DRAFT.md
+- Status at drafting: DRAFT, not uploaded, not scheduled, $0 spend. Approved a few minutes later; see the 1:27 AM entry above.
+- Target slot: Friday January 1, 2027 — Instagram 6:00 AM ET, Facebook 6:30 AM ET.
+- Asset: lifesphere-new-year-roots-card-1080x1350.png (1080x1350, 4:5). Byzantine mosaic tree medallion generated with generate_image (no text); all lettering typeset locally in build_card.py with Baskerville. SHA-256 40ba03b57203064e2efb4c22caf04bb555970adedf1e7027f091229c844ff0c1.
+- Post type: Ritual (the Question slot was already used by the Dec 30 Aphrodite card). Lifesphere voice, 7–10 word lines, community CTA, anchor present, no urgency, no Temple mention, no prices.
+- Live checks: MBS Scheduled tab confirmed both Zeus Reel rows intact (FB 7:30 PM, IG 7:00 PM ET Dec 31). Supabase public.leads: 5 rows, latest 2026-10-24, zero new leads since Dec 29.
+- Still owed for a full 7-post week: 2 Paradox, 1 Revelation (Trinity, first Temple mention), 1 Proof (Trinity, second Temple mention), 1 more Lifesphere.
+
 ## 2026-12-30
 
 ### 10:45 PM EST — Patreon | Mrspetses campaign cleanup, Meta-link sweep, and Adult/18+ recategorization request

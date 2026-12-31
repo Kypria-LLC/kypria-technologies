@@ -1,7 +1,7 @@
 # OPERATIONS HANDBOOK — Kypria Technologies
 
 Space: Code & Automation. Owner of truth: this file, refreshed by probing — never by memory.
-Version 1.4 — compiled 2026-10-23 (EDT), Gate 5 hardened 2026-11-05, inventory refreshed 2026-11-06, team log linked 2026-12-30. Entries carry one of three statuses:
+Version 1.4 — compiled 2026-10-23 (EDT), Gate 5 hardened 2026-11-05, inventory refreshed 2026-11-06, team log linked 2026-12-30, Meta settings audited and next-actions board added 2026-12-31. Entries carry one of three statuses:
 - [VERIFIED 2026-10-23] — confirmed live, with the probe used
 - [REPORTED 2026-10-23] — diagnosed in the operator's forensic session; re-verify before acting
 - [OPEN] — known gap, not yet resolved
@@ -9,7 +9,7 @@ Version 1.4 — compiled 2026-10-23 (EDT), Gate 5 hardened 2026-11-05, inventory
 Core rule: probe, don't remember. Every system below has a verification command. If the
 command output disagrees with this file, the command wins and this file gets edited.
 
-Dated operating events, verified milestones and cross-thread handoffs live in the append-only [Team Operations Log](../operations/TEAM-LOG.md).
+Dated operating events, verified milestones and cross-thread handoffs live in the append-only [Team Operations Log](../operations/TEAM-LOG.md). What is queued, still owed, due for a check, or waiting on the owner lives in [Next Actions](../operations/NEXT-ACTIONS.md).
 
 ---
 
@@ -26,7 +26,7 @@ Dated operating events, verified milestones and cross-thread handoffs live in th
 | Cloudflare | zone for kypriatechnologies.org | DNS + cache + SSL | Connector `cloudflare_api_key-list-dns-records` per zone | [OPEN] zone map not yet inventoried |
 | Supabase | Org "Kyria" (fnrsrjptqfizkepbaufl), project MythicAssetCatalog ref baizupiweobjkarchsyc, us-east-2, Postgres 17 | Single source of truth for leads/customers | Connector `list_projects`, `list_tables`, `execute_sql` | [VERIFIED 2026-10-23] ACTIVE_HEALTHY; 22 public tables (not re-counted 2026-11-06); `leads`: 5 rows at 2026-11-06 20:09:52 UTC (aggregate COUNT(*), read-only; rows not classified); stripe_* set empty as of 2026-10-23 |
 | Stripe | livemode | Payments, payment links | `GET /v1/payment_links?active=true&expand[]=data.line_items` | [VERIFIED 2026-05-18 per PR #81/#82] re-probe before revenue claims |
-| Meta | App 1161892008605801, Graph v24.0 | Page/IG publishing via Meta Business Suite only | Local browser session (facebook_pages connector returns null — known limitation) | [STALE since 2026-08-24] |
+| Meta | App 1161892008605801, Graph v24.0; Business portfolio 2061212768049584 "Godly Zeus by Kypria Technologies" | Page/IG publishing via Meta Business Suite only | Local browser session (facebook_pages connector returns null — known limitation); settings at `business.facebook.com/latest/settings/business_info/?business_id=2061212768049584` | [VERIFIED 2026-12-31 via Business Settings] Primary Page Godly Zeus AI 1058205557375892; IG @godlyzeus.ai 17841480052164129 owned and connected, owner full access; ad account Godly Zeus Ads 1613993156363506 Active, $0.00 outstanding; pixel Godly Zeus Web Pixel 1024027273624000 receiving events (differs from the site tag's 1236706014984822 — reconcile before ads); domain kypriatechnologies.org verified; business Verified Apr 12 2026. Business email pending confirmation, so email notifications are off; 2FA off by owner decision. Legacy Page 809223708930617 is blacklisted. Queue, checks and MBS how-to: [Next Actions](../operations/NEXT-ACTIONS.md) sections 1, 2, 6 |
 
 ### Solgate
 [REPORTED] Solgate appeared in session context but no live probe has been run. Treat its
