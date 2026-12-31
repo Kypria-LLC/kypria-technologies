@@ -2,7 +2,7 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 2:47 AM EST.
+Last refreshed: Thursday, December 31, 2026, 2:58 AM EST.
 
 ## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
 
@@ -38,8 +38,8 @@ Next best build: the Trinity Revelation for a Sunday 9:00 PM ET slot, carrying t
 
 - Instagram bio link edit (mobile app only), see section 2.
 - Business profile email, see section 5. The Dec 31 confirmation code never arrived (first send ~1:46 AM, one resend ~1:49 AM), so the pending request was removed at 2:26 AM EST. Retry later from Business info → Profile contact info → Add email address; if Meta reports the code sent and nothing arrives within a minute, check Gmail Spam and All Mail before resending.
-- Decide on the unplanned published post: a captionless "Welcome to the Basilica. Sit beside me." Zeus card went out Dec 31, 1:41 AM EST to the Facebook Page, the Facebook Page story, and Instagram @godlyzeus.ai. It has no link and is outside the queue. Origin is not recorded. Keep it or delete it from MBS Content → Posts & reels.
-- Decide on Passkeys: Security Center shows Passkeys requirement "Admins only" with the note that 1 of 2 people need to turn on passkeys before they access the portfolio. Left unchanged; say if it should be set to "No one" to match the 2FA left off.
+- Unplanned published post — RESOLVED, keep it. Owner decision at 2:55 AM EST: keep the Dec 31, 1:41 AM "Welcome to the Basilica. Sit beside me." post ("That is AI magic"). A bilingual Page comment with the quiz link (`utm_source=fborganic`, campaign `zeuswelcomeb01`) was posted Dec 31, 2:52 AM EST and shows on Instagram as "1 comment from Facebook". No native Instagram comment; only post one from the app logged in as @godlyzeus.ai if asked.
+- Passkeys — owner created one at 2:57 AM EST (iCloud Keychain, Dec 31, 2026) on Kostadinos Kyprianos; the older Windows Hello passkey remains. Security Center still reads "Admins only" and "1 out of 2 people need to turn on passkeys" because business user Godly Zeus (@godlyzeus.ai) shows "Passkey not turned on". Requirement left at "Admins only"; say if it should be changed to "No one" to clear the warning.
 - Threads: adding the Threads account needs the owner's login and accepting the Instagram and Threads Terms on behalf of the portfolio. Not done. If @godlyzeus.ai has a Threads account, connect it from Settings → Threads accounts.
 
 ## 5. Meta Business settings — state after the December 31, 2026 audit
@@ -54,6 +54,7 @@ Done December 31, 2026 (do not redo):
 - Domain security (Security Center): added kypriatechnologies.org as a trusted website domain. Confirmed "Changes applied" and "Approved domains: kypriatechnologies.org". Ads linking to domains not on the list need admin approval before running. Note: later reloads of Security Center showed a different card layout without the Domain security card, so use the Manage dialog or check again before assuming it is gone.
 - Campaign labels: set to "Show as optional" (people can add labels when creating ad campaigns). Persisted after reload.
 - Meta One: switched off in Business info → Business options, so nobody in the portfolio can buy or manage a Meta One plan or add a payment method through it. Persisted after reload.
+- Passkey: owner created an iCloud Keychain passkey for Kostadinos Kyprianos (mrspetses@gmail.com) through Accounts Center → Password and security → Passkey → Create passkey, verified by SMS code and the Mac password. Passkey list shows "iCloud Keychain, Created: Dec 31, 2026"; the old "Windows Hello, Created: May 17, 2026" stays. The portfolio requirement "Admins only" remains, and Settings → People still flags business user Godly Zeus (@godlyzeus.ai) as "Passkey not turned on".
 
 Open:
 
@@ -63,7 +64,6 @@ Open:
 - Legacy Page "Godly Zeus", ID 809223708930617, is individually owned, blacklisted, and only appears in the portfolio Pages list because the user has partial access. Never use it.
 - Cosmetic leftovers, deliberately untouched: business website field points to https://kypriatechnologies.org/docs/zeus-temple/ instead of the root domain; Primary business location None; ad account creation limit 1; the "WhatsApp needs more information" warning shows under the Verified badge; Setup guide still lists Add a Page, Add an Instagram profile, Invite people and Create an ad account although all four exist. Business details are deliberately not edited so the Apr 12, 2026 verification is not disturbed.
 - Left off on purpose: Peer Approval and Ad account security approval rules (single-operator portfolio; approval rules would block the only admin). Access recommendations and Pages and notifications stay on.
-- Passkeys: Security Center reads "Who's required to turn on Passkeys? Admins only" with "1 out of 2 people need to turn on passkeys before they access this portfolio." Not changed; see section 4.
 - Security Center layout varied between loads (two different card sets). If a card is missing, reload before concluding a setting was lost.
 
 ## 6. Meta Business Suite how-to (verified December 31, 2026, so the mechanics are not rediscovered)
@@ -77,3 +77,6 @@ Open:
 - After Schedule: the composer redirects to Planner with `focus_time` equal to the Facebook slot epoch (1798803000 = 2027-01-01T11:30:00Z = 6:30 AM EST). Verify in the Scheduled list (4 rows on Dec 31) and in Planner week view, where each card's caption `aria-label` carries `utm_source`.
 - Settings routes: `/latest/settings/business_info`, `/business_users`, `/pages`, `/ad_accounts`, `/instagram_account`, `/events_dataset_and_pixel`, `/domains`, `/notifications`, `/security_center`. Sidebar items are divs with click handlers; read link URLs from the accessibility tree.
 - "Authenticity Verification — Use Google to confirm it's you" can pop on settings pages; close it with the dialog Close button. Saves still work.
+- Comment as the Page on a Facebook post: open `/latest/insights/object_insights/?content_id=<id>`, fill the `div[role="textbox"][contenteditable="true"]` labelled "Comment as Godly Zeus AI" (the fill tool works), then send Enter. Enter submits; the box clears and the comment shows as Author. A link preview card is generated automatically. On a cross-posted Instagram post the same comment appears as "1 comment from Facebook"; native IG comments need the Instagram app logged in as @godlyzeus.ai.
+- Create a Meta passkey (Owner): personal Facebook → Settings → Accounts Center (`accountscenter.facebook.com`) → Password and security → Passkey → Create passkey. Verify with SMS to the phone on file, then macOS shows "Save a passkey?" in the browser and asks for the Mac password; after the owner enters it, the passkey saves to iCloud Keychain. `accountscenter.facebook.com/passkey/management` lists it with created date. Portfolio Security Center still reports "1 out of 2 people need to turn on passkeys" while business user Godly Zeus (@godlyzeus.ai) has no passkey.
+- Native OS dialogs (passkey save, Mac password) are not in the page DOM; inspect with a macOS `screencapture` screenshot if the page spinner sticks, and let the owner type the Mac password directly.
