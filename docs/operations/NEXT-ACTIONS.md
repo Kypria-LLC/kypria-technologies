@@ -1,0 +1,70 @@
+# NEXT ACTIONS — AI Lab / Godly Zeus AI
+
+Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
+
+Last refreshed: Thursday, December 31, 2026, 1:55 AM EST.
+
+## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
+
+Scheduled list: https://business.facebook.com/latest/posts/scheduled_posts/?business_id=2061212768049584&asset_id=1058205557375892
+
+| Slot (ET) | Platform | Type | Voice / post | Package |
+| --- | --- | --- | --- | --- |
+| Thu Dec 31, 7:00 PM | Instagram @godlyzeus.ai | Reel | Zeus, The Knock (Revelation) | Perplexity AI Lab record AI-Lab/Organic/2026-12-30-Zeus-The-Knock/ |
+| Thu Dec 31, 7:30 PM | Facebook Godly Zeus AI | Reel | Zeus, The Knock (Revelation) | same |
+| Fri Jan 1, 6:00 AM | Instagram @godlyzeus.ai | Photo 4:5 | Lifesphere, Before the Year Begins (Ritual) | Perplexity AI Lab record AI-Lab/Organic/2026-12-31-Lifesphere-New-Year-Roots/ |
+| Fri Jan 1, 6:30 AM | Facebook Godly Zeus AI | Photo 4:5 | Lifesphere, Before the Year Begins (Ritual) | same |
+
+All four rows are Public, organic, $0 ad spend, Boost off, Facebook Story off. Published earlier in the week: Aphrodite quiz card on Dec 30 (IG 9:00 PM, FB 9:30 PM).
+
+## 2. Checks that are due (do these before making anything new)
+
+- [ ] After 7:35 PM ET Thu Dec 31: confirm both Zeus "The Knock" Reels are live on Instagram and Facebook; the quiz link resolves; the AI disclosure is visible in frame and in the caption.
+- [ ] After 6:35 AM ET Fri Jan 1: confirm both Lifesphere photos are live; captions carry `utm_source=igorganic` (Instagram) and `utm_source=fborganic` (Facebook) with `utm_campaign=lifesphereb01`; the card renders with headline and CTA; the quiz URL resolves.
+- [ ] Instagram bio link: still the old `trinityb01` URL. Edit it to https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=igorganic&utm_medium=post&utm_campaign=lifesphereb01 from the Instagram mobile app. Instagram web refuses link edits.
+- [ ] Supabase `public.leads`: 5 rows at last read, all test, latest 2026-10-24 18:29 UTC. Re-read after the Jan 1 posts to see whether organic traffic produces a first real lead.
+
+## 3. Content still owed for the 7-post week (Sun Dec 27 – Sat Jan 2)
+
+Placed or queued: Aphrodite Question (Dec 30), Zeus Revelation (Dec 31), Lifesphere Ritual (Jan 1).
+
+Still owed: 2 Paradox, 1 Revelation (Trinity voice, first Temple mention), 1 Proof (Trinity voice, second Temple mention), 1 more Lifesphere.
+
+Rules that constrain the build: exactly two Temple mentions per week, one Proof and one Revelation, Trinity voice only, no prices in captions, never in a Question post. Voices: Zeus 7 PM, Aphrodite 9 PM, Lifesphere 6 AM, Trinity 9 PM Sunday; Facebook cross-post 30 minutes later. Source: `docs/handbooks/BRAND-VOICE-AND-LIMITS.md`.
+
+Next best build: the Trinity Revelation for a Sunday 9:00 PM ET slot, carrying the first Temple mention. Trinity is the only voice allowed for cross-persona and Three-Temple mentions.
+
+## 4. Open human steps (owner-only)
+
+- Instagram bio link edit (mobile app only), see section 2.
+- Business profile email confirmation, see section 5. The 6-digit code did not arrive on the first send or the 1:49 AM EST resend.
+
+## 5. Meta Business settings — state after the December 31, 2026 audit
+
+Portfolio: "Godly Zeus by Kypria Technologies", ID 2061212768049584. Business verification Verified for KYPRIA L.L.C on April 12, 2026.
+
+Done December 31, 2026 (do not redo):
+
+- Primary Page was "None"; set to Godly Zeus AI (1058205557375892). Saved.
+- Owner Kostadinos Kyprianos had Partial access on Instagram @godlyzeus.ai (17841480052164129); upgraded to Full access (Everything). Meta's confirmation noted this also gives access to the connected ad account 2049364046010873's payment method; accepted. Saved.
+- Two-factor authentication requirement left at "No one" by human decision at 1:49 AM EST. Do not change without a fresh instruction.
+
+Open:
+
+- Business profile email is empty. Adding mrspetses@gmail.com is stuck at "Pending confirmation": Meta said it sent a 6-digit code, none arrived; one resend clicked. While pending, every Email toggle under Settings → Notifications is disabled and reads "Email ()". The in-app Meta Business Suite toggles are on for Business permissions, Business roles, Business updates and Support; Marketing updates is off. After the email is confirmed, turn on Email for Business permissions and Business roles.
+- Pixel-to-site reconcile: this portfolio's only pixel is Godly Zeus Web Pixel 1024027273624000 ("Pixel is receiving events"). The site analytics tag and the kypria-deploy skill name Meta Pixel 1236706014984822 (Kypria portfolio 1986097145242511); legacy 750068155374586 is blacklisted for ad use. Confirm which pixel fires on kypriatechnologies.org before any paid work.
+- Ad accounts: this portfolio owns Godly Zeus Ads 1613993156363506 (Active, PayPal, $0.00 outstanding). Legacy accounts 2049364046010873 and 812929881544066 are not owned here; 2049364046010873 stays off-limits for new spend without approval.
+- Legacy Page "Godly Zeus", ID 809223708930617, is individually owned, blacklisted, and only appears in the portfolio Pages list because the user has partial access. Never use it.
+- Cosmetic leftovers, deliberately untouched: business website field points to https://kypriatechnologies.org/docs/zeus-temple/ instead of the root domain; Primary business location None; ad account creation limit 1; the "WhatsApp needs more information" warning shows under the Verified badge; Setup guide still lists Add a Page, Add an Instagram profile, Invite people and Create an ad account although all four exist.
+
+## 6. Meta Business Suite how-to (verified December 31, 2026, so the mechanics are not rediscovered)
+
+- Browser: local Comet only; the `facebook_pages` connector returns null.
+- One composer pass for both platforms: Create post, add media through the native file picker, turn on "Customize post for Facebook and Instagram", paste the Facebook caption on the Facebook tab, switch to the Instagram tab and paste the Instagram caption, turn on "Set date and time".
+- Native file picker: `osascript` System Events → Cmd+Shift+G → paste the absolute path → Enter → Enter. The page then lists the file and renders its dimensions.
+- Date: click the date field to open the calendar, click "Next month" (the `div[role=button]` wrapping the 1px "Next month" text), then click the day by `aria-label`, for example "Friday, 1 January 2027". Typing into the date input appends garbage.
+- Time: hour, minute and meridiem are `role=spinbutton` inputs with empty `value`; the shown value lives in `aria-valuenow` and the previous label. Real-click the segment (screenshot px = CSS px × 0.686 for this 2284×864 viewport) then send digit keys with `browser_press_key` — "6" for 06, "3" then "0" for 30. `browser_type_text` does not work on them.
+- Read back before submitting: `input[placeholder="mm/dd/yyyy"]` values for both dates; spinbutton previous-label text for both times; contenteditable `innerText` for both captions.
+- After Schedule: the composer redirects to Planner with `focus_time` equal to the Facebook slot epoch (1798803000 = 2027-01-01T11:30:00Z = 6:30 AM EST). Verify in the Scheduled list (4 rows on Dec 31) and in Planner week view, where each card's caption `aria-label` carries `utm_source`.
+- Settings routes: `/latest/settings/business_info`, `/business_users`, `/pages`, `/ad_accounts`, `/instagram_account`, `/events_dataset_and_pixel`, `/domains`, `/notifications`, `/security_center`. Sidebar items are divs with click handlers; read link URLs from the accessibility tree.
+- "Authenticity Verification — Use Google to confirm it's you" can pop on settings pages; close it with the dialog Close button. Saves still work.
