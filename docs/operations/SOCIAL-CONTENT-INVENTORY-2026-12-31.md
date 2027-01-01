@@ -125,3 +125,19 @@ Near-overlaps left in place (owner call, not deleted):
 - Effect: kypriatechnologies.org remains online (apex 200, `node scripts/site-canary.mjs` 7/7 at 6:36 PM ET) on the last successful deploy, which serves commit 64ec406. PR #111 (merge 4207ce2) and this documentation commit are on `main` but NOT live. The temple Facebook links still read `profile.php?id=61579941813007` and `/docs/divine-trinity/` still points to `UCnVY09-gtNbfZcggCFz65iQ`.
 - Resume options (owner financial decision): upgrade the team (Usage & billing → Upgrade), or wait for the new cycle on Jan 22, 2027. No deploy can be triggered from GitHub while the pause holds.
 - Verify after deploy resumes: `curl -sL https://kypriatechnologies.org/docs/zeus-temple/ | grep -c 61576793849282` → 1, `curl -sL https://kypriatechnologies.org/docs/divine-trinity/ | grep -c @godlyzeusai` → 3.
+
+## 8. Addendum — 6:55–7:10 PM ET, December 31, 2026
+
+### Threads linked to the portfolio
+
+- Threads account added in Meta Business Suite → Settings → Threads accounts (https://business.facebook.com/latest/settings/threads_account?business_id=2061212768049584). The first OAuth attempt returned "CSRF nonce is invalid"; closing the popup tabs and retrying succeeded with a Threads popup login as godlyzeus.ai.
+- Account listed: godlyzeus.ai, Threads account ID 2616870212124808, "Owned by: Godly Zeus by Kypria Technologies", note "This Threads profile is managed on the Instagram profile".
+- Effect in the MBS composer: when "Customize post for Facebook and Instagram" is OFF, the Post to selector shows "Godly Zeus AI and godlyzeus.ai" and the Share to list includes "godlyzeus.ai — Threads · Public". When Customize is ON, the Threads switch is disabled. The "Post to" dropdown itself offers only Facebook and Instagram; there is no Threads-only MBS option.
+
+### Zeus New Year 2027 blast scheduled for midnight ET, Friday, January 1, 2027
+
+- One card, one CTA, three platforms. Asset: AI-Lab/Organic/2026-12-31-Zeus-New-Year-Blast/zeus-new-year-2027-card-1080x1350.png (1080x1350, built by build_card.py from docs/zeus-temple/zeus-hero-square.jpg). Record: 2026-12-31-Zeus-New-Year-2027-post-DRAFT.md in the same folder.
+- Facebook: Godly Zeus AI, Photo 4:5, Fri Jan 1 12:00 AM ET, Caption B (bilingual EN/EL, 872 chars, link with utm_source=fborganic&utm_medium=post&utm_campaign=zeusb261231). Scheduled and verified in MBS.
+- Instagram: godlyzeus.ai, Photo 4:5, Fri Jan 1 12:00 AM ET, Caption A (bilingual EN/EL, 872 chars, link with utm_source=igorganic&utm_medium=post&utm_campaign=zeusb261231). Scheduled and verified in MBS.
+- Threads: godlyzeus.ai, Photo, Fri Jan 1 12:00 AM EST, Caption C (compact 455 chars, link with utm_source=threadsorganic&utm_medium=post&utm_campaign=zeusb261231; 45 chars headroom). Scheduled natively on threads.com: banner "Posting on Fri, Jan 1 at 12:00 AM EST", then toast with the same text after Schedule. The link preview card was removed first so the image could attach; the URL stays in the caption text.
+- Evidence: MBS composer dialog "Your post is scheduled" with preview dated Jan 1, 2027 12:00 AM and Boost suggestion dismissed; MBS Scheduled tab lists two new Photo rows at Fri Jan 1, 12:00am (Godly Zeus AI and godlyzeus.ai) with caption opening "The old year is kneeling at the gate...". No Boost, no ad spend, no comment.

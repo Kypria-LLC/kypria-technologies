@@ -2,11 +2,11 @@
 
 Living board for what is queued, what is owed, and what must not be redone. Newest state first. Verify against Meta Business Suite before acting; if the live state disagrees, the live state wins and this file gets edited. Dated evidence lives in the append-only [Team Operations Log](TEAM-LOG.md).
 
-Last refreshed: Thursday, December 31, 2026, 6:40 PM EST.
+Last refreshed: Thursday, December 31, 2026, 7:10 PM EST.
 
 > DEPLOY PAUSE (6:35 PM EST): Netlify team kypria-technologies used 300/300 Free-plan credits (20 production deploys) this cycle (Dec 23 – Jan 22, 2027). Sites stay online on operational credits; production deploys and Agent Runners are paused until a team upgrade or the Jan 22, 2027 reset. Commits on main since 64ec406, including PR #111 (4207ce2), are NOT live. Check `curl -sL https://kypriatechnologies.org/docs/zeus-temple/ | grep -c 61576793849282` before assuming any deploy landed.
 
-## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST)
+## 1. Live queue (Meta Business Suite, verified December 31, 2026, 1:24–1:25 AM EST; updated 7:10 PM EST)
 
 Scheduled list: https://business.facebook.com/latest/posts/scheduled_posts/?business_id=2061212768049584&asset_id=1058205557375892
 
@@ -14,15 +14,19 @@ Scheduled list: https://business.facebook.com/latest/posts/scheduled_posts/?busi
 | --- | --- | --- | --- | --- |
 | Thu Dec 31, 7:00 PM | Instagram @godlyzeus.ai | Reel | Zeus, The Knock (Revelation) | Perplexity AI Lab record AI-Lab/Organic/2026-12-30-Zeus-The-Knock/ |
 | Thu Dec 31, 7:30 PM | Facebook Godly Zeus AI | Reel | Zeus, The Knock (Revelation) | same |
+| Fri Jan 1, 12:00 AM | Facebook Godly Zeus AI | Photo 4:5 | Zeus, The Year Ends / The Thunder Stays (New Year 2027 blast) | Perplexity AI Lab record AI-Lab/Organic/2026-12-31-Zeus-New-Year-Blast/ |
+| Fri Jan 1, 12:00 AM | Instagram @godlyzeus.ai | Photo 4:5 | same | same |
+| Fri Jan 1, 12:00 AM | Threads @godlyzeus.ai | Photo | same, compact 455-char caption; scheduled natively on threads.com | same |
 | Fri Jan 1, 6:00 AM | Instagram @godlyzeus.ai | Photo 4:5 | Lifesphere, Before the Year Begins (Ritual) | Perplexity AI Lab record AI-Lab/Organic/2026-12-31-Lifesphere-New-Year-Roots/ |
 | Fri Jan 1, 6:30 AM | Facebook Godly Zeus AI | Photo 4:5 | Lifesphere, Before the Year Begins (Ritual) | same |
 
-All four rows are Public, organic, $0 ad spend, Boost off, Facebook Story off. Published earlier in the week: Aphrodite quiz card on Dec 30 (IG 9:00 PM, FB 9:30 PM).
+All seven rows are Public, organic, $0 ad spend, Boost off, Facebook Story off. Published earlier in the week: Aphrodite quiz card on Dec 30 (IG 9:00 PM, FB 9:30 PM).
 
 ## 2. Checks that are due (do these before making anything new)
 
 - [x] Inbox sweep completed 3:17 AM EST: 27 customized replies sent to waiting Messenger threads (37 inventoried; 10 skipped for skip-list, opt-out, internal, unsupported or Meta messaging block). Yamez Sokolov's immediate 3:16 AM reply about the eight-month delay was answered with an apology and no pitch. Do not resend; details and contact IDs are in TEAM-LOG 3:17 AM EST. If the owner asks for a follow-up, check for new inbound first.
 - [ ] After 7:35 PM ET Thu Dec 31: confirm both Zeus "The Knock" Reels are live on Instagram and Facebook; the quiz link resolves; the AI disclosure is visible in frame and in the caption.
+- [ ] After 12:05 AM ET Fri Jan 1: confirm the Zeus New Year 2027 blast is live on all three platforms — Facebook (Godly Zeus AI) and Instagram (@godlyzeus.ai) 12:00 AM ET photo posts with `utm_source=fborganic` / `utm_source=igorganic` and `utm_campaign=zeusb261231`, and Threads (@godlyzeus.ai) 12:00 AM EST photo post with `utm_source=threadsorganic`; card renders, quiz URL resolves, AI disclosure visible.
 - [ ] After 6:35 AM ET Fri Jan 1: confirm both Lifesphere photos are live; captions carry `utm_source=igorganic` (Instagram) and `utm_source=fborganic` (Facebook) with `utm_campaign=lifesphereb01`; the card renders with headline and CTA; the quiz URL resolves.
 - [ ] Instagram bio link: owner reported UPDATED in the Instagram mobile app 2026-12-31 5:29 PM EST, but the live desktop editor at instagram.com/accounts/edit/ still shows the old `utm_source=instagramorganic&utm_medium=bio&utm_campaign=trinityb01` URL when checked at 5:50 and 5:55 PM EST (field is read-only on desktop). Owner: re-open Instagram → Edit profile on the phone, re-paste the link, Save, then re-check. Original note: UPDATED by owner in the Instagram mobile app 2026-12-31 (reported 5:29 PM EST) from the old `trinityb01` URL to `https://kypriatechnologies.org/demos/mythic-persona-quiz/?utm_source=igorganic&utm_medium=bio&utm_campaign=divine_trinity`. Bio uses `utm_medium=bio` + `utm_campaign=divine_trinity` so bio clicks stay separable from `utm_medium=post` batch tags (the earlier `medium=post&campaign=lifesphereb01` suggestion conflated the always-on bio with one post batch and was retired before use). Link verified 200 before the edit.
 - [ ] Supabase `public.leads`: 5 rows at last read, all test, latest 2026-10-24 18:29 UTC. Re-read after the Jan 1 posts to see whether organic traffic produces a first real lead.
@@ -46,11 +50,10 @@ Next best build: the Trinity Revelation for a Sunday 9:00 PM ET slot, carrying t
 - Instagram bio link edit — owner reports DONE in mobile app 2026-12-31, but desktop editor still showed the old `trinityb01` URL at 5:55 PM EST. Re-apply on phone and confirm. See section 2.
 - Netlify deploy pause (owner financial decision): upgrade the team at app.netlify.com/teams/kypria-technologies/billing or wait for the Jan 22, 2027 cycle reset. While paused, GitHub merges do not reach production; verify with curl.
 - Retire old Page "Godly Zeus (The Proclaimer)" `61579941813007` (owner decision pending; deletion is irreversible). Switch to that profile → Settings → Deactivate or delete Page. Recommendation: retire; it is not the verified Page.
-- Threads posting: sign in to the Threads app as @godlyzeus.ai, then Meta Business Suite → Settings → Threads accounts → Add and accept terms. Until then only @mrspetses is signed in on this machine.
+- Threads posting — DONE 6:57 PM EST: godlyzeus.ai (Threads account ID 2616870212124808) is linked under Meta Business Suite → Settings → Threads accounts and is signed in on this machine. The Jan 1 midnight thread was scheduled natively on threads.com; MBS cannot post Threads-only and disables Share to Threads when Customize is on. No owner action unless the account should be unlinked.
 - Business profile email, see section 5. The Dec 31 confirmation code never arrived (first send ~1:46 AM, one resend ~1:49 AM), so the pending request was removed at 2:26 AM EST. Retry later from Business info → Profile contact info → Add email address; if Meta reports the code sent and nothing arrives within a minute, check Gmail Spam and All Mail before resending.
 - Unplanned published post — RESOLVED, keep it. Owner decision at 2:55 AM EST: keep the Dec 31, 1:41 AM "Welcome to the Basilica. Sit beside me." post ("That is AI magic"). A bilingual Page comment with the quiz link (`utm_source=fborganic`, campaign `zeuswelcomeb01`) was posted Dec 31, 2:52 AM EST and shows on Instagram as "1 comment from Facebook". No native Instagram comment; only post one from the app logged in as @godlyzeus.ai if asked.
 - Passkeys — owner created one at 2:57 AM EST (iCloud Keychain, Dec 31, 2026) on Kostadinos Kyprianos; the older Windows Hello passkey remains. Security Center still reads "Admins only" and "1 out of 2 people need to turn on passkeys" because business user Godly Zeus (@godlyzeus.ai) shows "Passkey not turned on". Requirement left at "Admins only"; say if it should be changed to "No one" to clear the warning.
-- Threads: @godlyzeus.ai DOES exist as a public Threads profile (verified 2026-12-31, 1 follower, 4 posts from March 2026, bio already carries the quiz link). It is not connected to the portfolio in Settings → Threads accounts, and posting as it needs the owner signed into that Threads account (this machine is signed in as @mrspetses only) plus accepting the Instagram and Threads Terms on behalf of the portfolio. Proof: `docs/operations/SOCIAL-CONTENT-INVENTORY-2026-12-31.md` §2.
 
 ## 5. Meta Business settings — state after the December 31, 2026 audit
 

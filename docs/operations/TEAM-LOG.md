@@ -4,6 +4,14 @@ Append-only operating record for cross-thread continuity. Add newest entries at 
 
 ## 2026-12-31
 
+### 7:10 PM EST — Threads linked; Zeus New Year 2027 blast scheduled at midnight ET on Facebook, Instagram and Threads
+
+- Threads linked to the portfolio: Meta Business Suite → Settings → Threads accounts now lists godlyzeus.ai, Threads account ID 2616870212124808, owned by Godly Zeus by Kypria Technologies, managed on the Instagram profile. First OAuth attempt failed with "CSRF nonce is invalid"; retry succeeded. MBS composer thereafter shows "godlyzeus.ai — Threads · Public" under Share to when Customize is off.
+- Zeus New Year 2027 blast scheduled for Friday, January 1, 2027, 12:00 AM ET (05:00 UTC), $0 spend, Boost off. Card: AI-Lab/Organic/2026-12-31-Zeus-New-Year-Blast/zeus-new-year-2027-card-1080x1350.png. Record: 2026-12-31-Zeus-New-Year-2027-post-DRAFT.md.
+- Facebook Godly Zeus AI Photo 4:5 at 12:00 AM ET with Caption B (bilingual, utm_source=fborganic, utm_campaign=zeusb261231) and Instagram godlyzeus.ai Photo 4:5 at 12:00 AM ET with Caption A (utm_source=igorganic, utm_campaign=zeusb261231), both scheduled in MBS and confirmed in the Scheduled tab (two new rows, Fri Jan 1, 12:00am, Public).
+- Threads godlyzeus.ai Photo at 12:00 AM EST with compact Caption C (455 chars, utm_source=threadsorganic, utm_campaign=zeusb261231) scheduled natively on threads.com; banner and toast "Posting on Fri, Jan 1 at 12:00 AM EST". MBS cannot post Threads-only and disables the Threads switch when Customize is on, so Threads needed its own scheduler.
+- Verify after 12:05 AM ET Jan 1: confirm all three posts are live, captions carry the right UTM per platform, the card renders, and the quiz URL resolves. Details: docs/operations/SOCIAL-CONTENT-INVENTORY-2026-12-31.md section 8.
+
 ### 6:40 PM EST — Netlify deploys paused (credits); PR #111 merged but not live; YouTube overlaps cleaned
 
 - Netlify: team `kypria-technologies` Free plan exhausted its 2026-12-23 – 2027-01-22 cycle (306.2 credits consumed, 20 production deploys = 300 credits). Banner: published sites stay online on operational credits (27.5 of 30 remaining, expire Jan 22, 2027) but production deploys and Agent Runners are paused. Project dashboard returns "Access to this project's dashboard is restricted for non-payment."
