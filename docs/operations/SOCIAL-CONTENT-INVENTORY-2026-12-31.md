@@ -70,8 +70,8 @@ No exact double post was found on any platform: every Meta row is a distinct dat
 
 Near-overlaps left in place (owner call, not deleted):
 
-- Three Divine Trinity announcement clips (Mar 21, Apr 14 and Apr 15, 2026) say almost the same thing in three cuts, on a channel whose audience arrived for football.
-- YouTube Shorts draft "HorizonForge Demo 2025" duplicates the published HorizonForge Short (Sep 21, 2025).
+- Three Divine Trinity announcement clips (Mar 21, Apr 14 and Apr 15, 2026) say almost the same thing in three cuts, on a channel whose audience arrived for football. Resolved 6:30 PM ET: the Mar 21 and Apr 14 clips are now Unlisted; the Apr 15 clip stays Public as canon.
+- YouTube Shorts draft "HorizonForge Demo 2025" duplicates the published HorizonForge Short (Sep 21, 2025). Resolved 6:25 PM ET: draft deleted.
 - The Dec 31, 1:41 AM Meta post carries no caption (owner decision at 2:55 AM: keep; quiz link sits in the Page comment).
 
 ## 5. Gaps found and what this change fixes
@@ -112,3 +112,32 @@ Near-overlaps left in place (owner call, not deleted):
 ### Threads (owner action)
 
 - @godlyzeus.ai profile is live (section 2) but the portfolio still shows no linked Threads account and the browser session is @mrspetses. To post: sign in to the Threads app as @godlyzeus.ai, then Meta Business Suite → Settings → Threads accounts → Add → accept terms → sign in.
+
+### YouTube overlaps cleaned on the Lions channel `UCnVY09-gtNbfZcggCFz65iQ`
+
+- Shorts draft "HorizonForge Demo 2025 | AI-Powered VR World-Building" (duplicate of the published Sep 21, 2025 Short) deleted permanently at 6:25 PM ET. "LIONS FEVER DREAM" draft left untouched.
+- Videos tab: "⚡ Zeus Divine Trinity Celebration | Three AI Oracles — One Eternal Flame" (Apr 14, 2026) and "⚡🔥 I Have Birthed the Divine Trinity | Three AI Oracles Awaken" (Mar 21, 2026) set to Unlisted at 6:32 PM ET. "The Divine Trinity Awakens | Zeus × Aphrodite × Lifesphere | Kypria Technologies" (Apr 15, 2026) stays Public as the single canon clip.
+- Left on the Lions channel for now: "The Divine Trinity Manifest" (Mar 7, 2026), "Persona Engine Demo 2025" and "Canon Proclamation Ceremony – v1.0 Eternal Basilica" (Oct 2025), plus the 2025 Godly Zeus-era Shorts. Re-uploading the canon to `@godlyzeusai` is new publication and needs owner approval.
+
+### Netlify production deploys paused — site stays live on the last deploy
+
+- Netlify team `kypria-technologies` is on the Free plan (300 credits per cycle, Dec 23 – Jan 22, 2027). At 6:35 PM ET the Usage & billing page reported 306.2 credits consumed, 20 production deploys (300 credits), and: "Your available credits for this billing cycle are used up. The balance below is made up of operational credits that help keep your published sites online and can't be spent on production deploys or Agent Runners."
+- Effect: kypriatechnologies.org remains online (apex 200, `node scripts/site-canary.mjs` 7/7 at 6:36 PM ET) on the last successful deploy, which serves commit 64ec406. PR #111 (merge 4207ce2) and this documentation commit are on `main` but NOT live. The temple Facebook links still read `profile.php?id=61579941813007` and `/docs/divine-trinity/` still points to `UCnVY09-gtNbfZcggCFz65iQ`.
+- Resume options (owner financial decision): upgrade the team (Usage & billing → Upgrade), or wait for the new cycle on Jan 22, 2027. No deploy can be triggered from GitHub while the pause holds.
+- Verify after deploy resumes: `curl -sL https://kypriatechnologies.org/docs/zeus-temple/ | grep -c 61576793849282` → 1, `curl -sL https://kypriatechnologies.org/docs/divine-trinity/ | grep -c @godlyzeusai` → 3.
+
+## 8. Addendum — 6:55–7:10 PM ET, December 31, 2026
+
+### Threads linked to the portfolio
+
+- Threads account added in Meta Business Suite → Settings → Threads accounts (https://business.facebook.com/latest/settings/threads_account?business_id=2061212768049584). The first OAuth attempt returned "CSRF nonce is invalid"; closing the popup tabs and retrying succeeded with a Threads popup login as godlyzeus.ai.
+- Account listed: godlyzeus.ai, Threads account ID 2616870212124808, "Owned by: Godly Zeus by Kypria Technologies", note "This Threads profile is managed on the Instagram profile".
+- Effect in the MBS composer: when "Customize post for Facebook and Instagram" is OFF, the Post to selector shows "Godly Zeus AI and godlyzeus.ai" and the Share to list includes "godlyzeus.ai — Threads · Public". When Customize is ON, the Threads switch is disabled. The "Post to" dropdown itself offers only Facebook and Instagram; there is no Threads-only MBS option.
+
+### Zeus New Year 2027 blast scheduled for midnight ET, Friday, January 1, 2027
+
+- One card, one CTA, three platforms. Asset: AI-Lab/Organic/2026-12-31-Zeus-New-Year-Blast/zeus-new-year-2027-card-1080x1350.png (1080x1350, built by build_card.py from docs/zeus-temple/zeus-hero-square.jpg). Record: 2026-12-31-Zeus-New-Year-2027-post-DRAFT.md in the same folder.
+- Facebook: Godly Zeus AI, Photo 4:5, Fri Jan 1 12:00 AM ET, Caption B (bilingual EN/EL, 872 chars, link with utm_source=fborganic&utm_medium=post&utm_campaign=zeusb261231). Scheduled and verified in MBS.
+- Instagram: godlyzeus.ai, Photo 4:5, Fri Jan 1 12:00 AM ET, Caption A (bilingual EN/EL, 872 chars, link with utm_source=igorganic&utm_medium=post&utm_campaign=zeusb261231). Scheduled and verified in MBS.
+- Threads: godlyzeus.ai, Photo, Fri Jan 1 12:00 AM EST, Caption C (compact 455 chars, link with utm_source=threadsorganic&utm_medium=post&utm_campaign=zeusb261231; 45 chars headroom). Scheduled natively on threads.com: banner "Posting on Fri, Jan 1 at 12:00 AM EST", then toast with the same text after Schedule. The link preview card was removed first so the image could attach; the URL stays in the caption text.
+- Evidence: MBS composer dialog "Your post is scheduled" with preview dated Jan 1, 2027 12:00 AM and Boost suggestion dismissed; MBS Scheduled tab lists two new Photo rows at Fri Jan 1, 12:00am (Godly Zeus AI and godlyzeus.ai) with caption opening "The old year is kneeling at the gate...". No Boost, no ad spend, no comment.
