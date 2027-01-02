@@ -2,6 +2,15 @@
 
 Append-only operating record for cross-thread continuity. Add newest entries at the top. Verify live state before adding a status claim; record the evidence checked and the next concrete action. Never record credentials, tokens or secrets.
 
+## 2027-01-02
+
+### 12:10 AM EST — Patreon | Mrspetses 18+ flag removed; campaign verified safe
+
+- Mrspetses Patreon campaign 14662194 no longer carries the 18+ flag. The owner reported Patreon removed it; signed-in verification against the campaign API returned `is_nsfw: false` at 12:10 AM EST.
+- Closes the open recategorization item tracked under Patreon Support request 4490876 from the 2026-12-30 entry.
+- Next act: none for the campaign-wide 18+ flag; remaining owner checks are the Zeus memory claim in post 153695591 and the unnamed Discord quotes in the Glimpse post.
+- Evidence: Patreon campaign API response for campaign 14662194 (`is_nsfw: false`); public page https://www.patreon.com/cw/Mrspetses.
+
 ## 2026-12-31
 
 ### 7:10 PM EST — Threads linked; Zeus New Year 2027 blast scheduled at midnight ET on Facebook, Instagram and Threads
